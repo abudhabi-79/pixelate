@@ -10,6 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z'/%3E%3Cpath fill='%23FFF2A6' d='M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z'/%3E%3Cpath fill='%23F7D917' d='M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23F2791D' d='M1 7h1v1H1zM3 7h1v1H3zM5 7h1v1H5zM2 8h1v1H2zM1 9h1v1H1zM2 10h1v1H2z'/%3E%3Cpath fill='%23E84E1B' d='M1 10h1v1H1z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Grenze+Gotisch:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Pirata+One&display=swap" rel="stylesheet" />
@@ -416,10 +417,10 @@
         <div id="stageWrap">
           <canvas id="mainCanvas"></canvas>
 
-          <!-- Recording Badge -->
+          <!-- Exporting Badge -->
           <div id="recBadge" class="hidden absolute top-3 left-3 glass-pill px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white">
-            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-            <span id="recBadgeText">REC 0%</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="recBadgeText">MP4 0%</span>
           </div>
 
           <!-- Tap Hint -->
@@ -666,11 +667,11 @@
         </div>
       </section>
 
-      <!-- 6. Export Video & Snapshot -->
+      <!-- 6. Export MP4 Video & Snapshot -->
       <section class="pt-1 space-y-2.5">
         <button id="btnDownloadVideo" type="button" class="btn-glow w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-          <span id="btnDownloadText">Download Card Video</span>
+          <span id="btnDownloadText">Download MP4 Video</span>
         </button>
 
         <div id="recProgressWrap" class="hidden space-y-1.5">
@@ -678,7 +679,7 @@
             <div id="recProgressBar" class="h-full bg-gradient-to-r from-amber-300 to-sky-400 transition-all duration-100" style="width: 0%"></div>
           </div>
           <div class="flex items-center justify-between text-[11px] text-zinc-400">
-            <span>Recording animation in real time...</span>
+            <span id="recStatusText">Building share-ready H.264 MP4...</span>
             <button id="btnCancelRec" type="button" class="text-red-300 hover:text-red-200 font-semibold">Cancel</button>
           </div>
         </div>
@@ -710,11 +711,13 @@
     const SUB_Y = 3;
     const COLS = 240;
     const ROWS = 90;
-    const OUT_W = COLS * CELL_W;     // 960 (16:9)
-    const OUT_H = ROWS * CELL_H;     // 540 (16:9)
+    const OUT_W = COLS * CELL_W;     // 960 (16:9, even for H.264)
+    const OUT_H = ROWS * CELL_H;     // 540 (16:9, even for H.264)
     const SCENE_W = COLS * SUB_X;    // 480 (16:9)
     const SCENE_H = ROWS * SUB_Y;    // 270 (16:9)
     const PX_K = SCENE_H / 720.0;
+    const EXPORT_FPS = 30;
+    const EXPORT_BITRATE = 4_000_000;
 
     const NONE_M = 0;
     const SMOKE_M = 1;
@@ -848,6 +851,7 @@
       uploadedImg: null,
       fileName: "pixelate-card",
       isRecording: false,
+      recMode: "idle", // "idle" | "webcodecs" | "mediarecorder"
       recorder: null,
       recChunks: [],
       recCancelled: false,
@@ -2788,6 +2792,24 @@
       }
     }
 
+    function renderFrameAt(seconds) {
+      const meta = renderSceneBuffer(seconds);
+      const modeLabel =
+        state.renderMode === "hd" ? "ORIGINAL HD" :
+        state.renderMode === "pixel" ? `PIXEL MODE (${state.pixelSize}px)` : "HI-RES ASCII";
+
+      if (state.renderMode === "hd") {
+        renderHdToCanvas(seconds, meta);
+      } else {
+        const breath = 1.0 + 0.14 * Math.sin(meta.phase);
+        const bloom = computeBloom(breath);
+        if (state.renderMode === "pixel") renderPixelToCanvas(bloom);
+        else renderAsciiToCanvas(bloom);
+      }
+
+      hudMeta.textContent = `${state.theme.name.toUpperCase()} · ${modeLabel} · ${meta.status}`;
+    }
+
     // =========================================================================
     // DOM REFERENCES
     // =========================================================================
@@ -2874,6 +2896,7 @@
     const recBadgeText = document.getElementById("recBadgeText");
     const recProgressWrap = document.getElementById("recProgressWrap");
     const recProgressBar = document.getElementById("recProgressBar");
+    const recStatusText = document.getElementById("recStatusText");
     const btnCancelRec = document.getElementById("btnCancelRec");
     const btnSnapshot = document.getElementById("btnSnapshot");
 
@@ -2882,7 +2905,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
     }
 
     // =========================================================================
@@ -2964,7 +2987,7 @@
       const list = getPastCreations();
       pastGrid.innerHTML = "";
       if (list.length === 0) {
-        pastGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">No saved creations yet. Download a video or save a JPG frame to see it here!</div>`;
+        pastGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">No saved creations yet. Download an MP4 video or save a JPG frame to see it here!</div>`;
         return;
       }
       for (const item of list) {
@@ -3513,6 +3536,7 @@
       headerMenu.classList.add("hidden");
     });
     const triggerFlip = () => {
+      if (state.isRecording) return;
       state.targetFlip += 1;
       headerMenu.classList.add("hidden");
     };
@@ -3545,93 +3569,301 @@
     });
 
     // =========================================================================
-    // VIDEO RECORDING & JPG SNAPSHOT DOWNLOAD
+    // SHARE-READY H.264 MP4 EXPORTER (WEBCODECS + MP4-MUXER, ZERO WEBM)
     // =========================================================================
-    function pickSupportedMime() {
-      const candidates = [
-        { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
-        { mime: "video/mp4", ext: "mp4" },
-        { mime: "video/webm;codecs=vp9", ext: "webm" },
-        { mime: "video/webm;codecs=vp8", ext: "webm" },
-        { mime: "video/webm", ext: "webm" },
-      ];
-      if (typeof MediaRecorder === "undefined") return null;
-      for (const c of candidates) {
-        if (MediaRecorder.isTypeSupported(c.mime)) return c;
-      }
-      return { mime: "", ext: "webm" };
-    }
-
     function finishRecordingUI() {
       state.isRecording = false;
+      state.recMode = "idle";
       state.recorder = null;
       btnDownloadVideo.disabled = false;
-      btnDownloadText.textContent = "Download Card Video";
+      btnDownloadText.textContent = "Download MP4 Video";
       recBadge.classList.add("hidden");
       recProgressWrap.classList.add("hidden");
       recProgressBar.style.width = "0%";
+      recStatusText.textContent = "Building share-ready H.264 MP4...";
     }
 
-    function startRecording() {
-      if (state.isRecording) return;
-      const support = pickSupportedMime();
-      if (!support || typeof mainCanvas.captureStream !== "function") {
-        showToast("Video recording is not supported in this browser. Try Chrome, Edge, or Safari.");
+    function triggerMp4Download(blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.fileName}_pixelate_${state.renderMode}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      addPastCreation("MP4", "mp4");
+    }
+
+    function ensureMp4MuxerLoaded() {
+      if (typeof window.Mp4Muxer !== "undefined" && window.Mp4Muxer.Muxer && window.Mp4Muxer.ArrayBufferTarget) {
+        return Promise.resolve(true);
+      }
+      return new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/mp4-muxer@5.2.2/build/mp4-muxer.min.js";
+        script.async = true;
+        script.onload = () => {
+          resolve(typeof window.Mp4Muxer !== "undefined" && !!window.Mp4Muxer.Muxer);
+        };
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function findSupportedH264Config(width, height, fps, bitrate) {
+      if (typeof VideoEncoder === "undefined" || typeof VideoEncoder.isConfigSupported !== "function") {
+        return null;
+      }
+      const codecs = [
+        "avc1.4d001f", // Main Profile Level 3.1 (universal WhatsApp/Instagram/iOS/Android)
+        "avc1.42001f", // Baseline Profile Level 3.1
+        "avc1.42E01F", // Constrained Baseline Level 3.1
+        "avc1.64001f", // High Profile Level 3.1
+        "avc1.4d0028", // Main Profile Level 4.0
+        "avc1.640028", // High Profile Level 4.0
+      ];
+      const accelModes = ["no-preference", "prefer-software"];
+
+      for (const hardwareAcceleration of accelModes) {
+        for (const codec of codecs) {
+          const cfg = {
+            codec,
+            width,
+            height,
+            bitrate,
+            framerate: fps,
+            hardwareAcceleration,
+            avc: { format: "avc" },
+            latencyMode: "quality",
+          };
+          try {
+            const res = await VideoEncoder.isConfigSupported(cfg);
+            if (res && res.supported) return res.config || cfg;
+          } catch {
+            // Try next profile
+          }
+        }
+      }
+
+      // Simpler fallback config for older WebCodecs implementations
+      for (const codec of codecs) {
+        const cfg = {
+          codec,
+          width,
+          height,
+          bitrate,
+          framerate: fps,
+          avc: { format: "avc" },
+        };
+        try {
+          const res = await VideoEncoder.isConfigSupported(cfg);
+          if (res && res.supported) return res.config || cfg;
+        } catch {
+          // Try next profile
+        }
+      }
+      return null;
+    }
+
+    function pickSupportedMp4MimeOnly() {
+      const candidates = [
+        "video/mp4;codecs=avc1.4d001f",
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4;codecs=avc1",
+        "video/mp4",
+      ];
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return null;
+      }
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      }
+      return null;
+    }
+
+    function startMp4FallbackRecorder(mime) {
+      if (typeof mainCanvas.captureStream !== "function") {
+        finishRecordingUI();
+        showToast("MP4 export is not supported in this browser. Try Chrome, Edge, or Safari.");
         return;
       }
       try {
-        const stream = mainCanvas.captureStream(30);
-        const opts = support.mime ? { mimeType: support.mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
-        const rec = new MediaRecorder(stream, opts);
+        const stream = mainCanvas.captureStream(EXPORT_FPS);
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: EXPORT_BITRATE });
         state.recChunks = [];
         state.recCancelled = false;
-        state.isRecording = true;
+        state.recMode = "mediarecorder";
         state.recorder = rec;
-        state.recDuration = getVideoDuration();
         state.recStartMs = performance.now();
         state.seconds = 0;
-        state.manualFlip = 0;
-        state.targetFlip = 0;
-        state.paused = false;
-        btnPause.textContent = "Pause";
+        recStatusText.textContent = "Capturing MP4 (keep tab open)...";
 
-        btnDownloadVideo.disabled = true;
-        btnDownloadText.textContent = "Recording Video...";
-        recBadge.classList.remove("hidden");
-        recProgressWrap.classList.remove("hidden");
-
-        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recChunks.push(e.data); };
+        rec.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.recChunks.push(e.data);
+        };
         rec.onstop = () => {
           const cancelled = state.recCancelled;
           const chunks = state.recChunks;
           finishRecordingUI();
           if (cancelled || chunks.length === 0) {
-            showToast("Recording cancelled");
+            showToast("MP4 export cancelled");
             return;
           }
-          const blob = new Blob(chunks, { type: support.mime || "video/webm" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `${state.fileName}_pixelate_${state.renderMode}.${support.ext}`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          addPastCreation("VIDEO", support.ext);
-          showToast(`Video downloaded (.${support.ext})!`);
+          const blob = new Blob(chunks, { type: "video/mp4" });
+          triggerMp4Download(blob);
+          showToast("MP4 video downloaded!");
         };
-        rec.start(200);
-      } catch (err) {
+        // No timeslice: write one complete, unfragmented MP4 container on stop
+        rec.start();
+      } catch {
         finishRecordingUI();
-        showToast("Could not start video recording on this device.");
+        showToast("Could not export MP4 on this browser. Try Chrome, Edge, or Safari.");
       }
     }
 
-    btnDownloadVideo.addEventListener("click", startRecording);
+    async function startVideoExport() {
+      if (state.isRecording) return;
+
+      state.isRecording = true;
+      state.recCancelled = false;
+      state.recMode = "webcodecs";
+      state.recDuration = getVideoDuration();
+      state.manualFlip = 0;
+      state.targetFlip = 0;
+      state.seconds = 0;
+      state.paused = false;
+      btnPause.textContent = "Pause";
+
+      btnDownloadVideo.disabled = true;
+      btnDownloadText.textContent = "Exporting MP4...";
+      recBadge.classList.remove("hidden");
+      recProgressWrap.classList.remove("hidden");
+      recBadgeText.textContent = "MP4 0%";
+      recProgressBar.style.width = "0%";
+      recStatusText.textContent = "Preparing H.264 MP4 encoder...";
+
+      // Check WebCodecs + mp4-muxer availability
+      const hasWebCodecs = typeof VideoEncoder === "function" && typeof VideoFrame === "function";
+      const muxerReady = hasWebCodecs ? await ensureMp4MuxerLoaded() : false;
+      const encConfig = muxerReady ? await findSupportedH264Config(OUT_W, OUT_H, EXPORT_FPS, EXPORT_BITRATE) : null;
+
+      if (state.recCancelled) {
+        finishRecordingUI();
+        showToast("MP4 export cancelled");
+        return;
+      }
+
+      // If WebCodecs H.264 isn't available here, try native MP4-only MediaRecorder (never WebM)
+      if (!encConfig) {
+        const mp4Mime = pickSupportedMp4MimeOnly();
+        if (!mp4Mime) {
+          finishRecordingUI();
+          showToast("This browser cannot export H.264 MP4. Please open Pixelate in Chrome, Edge, or Safari.");
+          return;
+        }
+        startMp4FallbackRecorder(mp4Mime);
+        return;
+      }
+
+      // True deterministic frame-by-frame H.264 MP4 encoding with fastStart moov atom
+      const totalFrames = Math.max(1, Math.round(state.recDuration * EXPORT_FPS));
+      let encoder = null;
+      let encError = null;
+
+      try {
+        const target = new window.Mp4Muxer.ArrayBufferTarget();
+        const muxer = new window.Mp4Muxer.Muxer({
+          target,
+          video: {
+            codec: "avc",
+            width: OUT_W,
+            height: OUT_H,
+          },
+          fastStart: "in-memory",
+          firstTimestampBehavior: "offset",
+        });
+
+        encoder = new VideoEncoder({
+          output: (chunk, meta) => {
+            if (chunk && chunk.byteLength > 0) {
+              muxer.addVideoChunk(chunk, meta);
+            }
+          },
+          error: (err) => {
+            encError = err;
+          },
+        });
+        encoder.configure(encConfig);
+
+        for (let i = 0; i < totalFrames; i++) {
+          if (state.recCancelled) break;
+          if (encError) throw encError;
+
+          const frameTime = i / EXPORT_FPS;
+          state.seconds = frameTime;
+          renderFrameAt(frameTime);
+
+          const tsUs = Math.round((i * 1_000_000) / EXPORT_FPS);
+          const nextTsUs = Math.round(((i + 1) * 1_000_000) / EXPORT_FPS);
+          const frame = new VideoFrame(mainCanvas, {
+            timestamp: tsUs,
+            duration: Math.max(1, nextTsUs - tsUs),
+          });
+          // Keyframe every 1 second so WhatsApp/Instagram/players seek and share accurately
+          encoder.encode(frame, { keyFrame: i % EXPORT_FPS === 0 });
+          frame.close();
+
+          const pct = clamp(((i + 1) / totalFrames) * 100, 0, 100);
+          recBadgeText.textContent = `MP4 ${Math.round(pct)}%`;
+          recProgressBar.style.width = `${pct.toFixed(1)}%`;
+          recStatusText.textContent = `Rendering frame ${i + 1}/${totalFrames} (${state.recDuration.toFixed(1)}s MP4)...`;
+
+          while (encoder.encodeQueueSize > 4 && !state.recCancelled && !encError) {
+            await new Promise((r) => setTimeout(r, 8));
+          }
+          // Yield to keep progress bar & Cancel button responsive
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        if (state.recCancelled) {
+          showToast("MP4 export cancelled");
+          return;
+        }
+        if (encError) throw encError;
+
+        recStatusText.textContent = "Finalizing share-ready MP4...";
+        await encoder.flush();
+        if (encError) throw encError;
+
+        muxer.finalize();
+        const mp4Blob = new Blob([target.buffer], { type: "video/mp4" });
+        triggerMp4Download(mp4Blob);
+        showToast(`Full ${state.recDuration.toFixed(1)}s MP4 downloaded!`);
+      } catch (err) {
+        console.error("MP4 export failed:", err);
+        const mp4Mime = !state.recCancelled ? pickSupportedMp4MimeOnly() : null;
+        if (mp4Mime && !state.recCancelled) {
+          startMp4FallbackRecorder(mp4Mime);
+          return;
+        }
+        showToast("MP4 export failed on this device. Please try Chrome, Edge, or Safari.");
+      } finally {
+        if (encoder && encoder.state !== "closed") {
+          try { encoder.close(); } catch { /* ignore */ }
+        }
+        if (state.recMode !== "mediarecorder") {
+          finishRecordingUI();
+          state.seconds = 0;
+        }
+      }
+    }
+
+    btnDownloadVideo.addEventListener("click", startVideoExport);
     btnCancelRec.addEventListener("click", () => {
-      if (state.isRecording && state.recorder) {
-        state.recCancelled = true;
+      if (!state.isRecording) return;
+      state.recCancelled = true;
+      if (state.recMode === "mediarecorder" && state.recorder && state.recorder.state === "recording") {
         state.recorder.stop();
       }
     });
@@ -3661,10 +3893,16 @@
       state.lastTs = ts;
 
       if (entered && cardData && smokeEngine) {
-        if (state.isRecording) {
+        if (state.isRecording && state.recMode === "webcodecs") {
+          // WebCodecs exporter drives deterministic frame-by-frame rendering
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        if (state.isRecording && state.recMode === "mediarecorder") {
           state.seconds = (ts - state.recStartMs) / 1000;
           const pct = clamp((state.seconds / state.recDuration) * 100, 0, 100);
-          recBadgeText.textContent = `REC ${Math.round(pct)}%`;
+          recBadgeText.textContent = `MP4 ${Math.round(pct)}%`;
           recProgressBar.style.width = `${pct.toFixed(1)}%`;
           if (state.seconds >= state.recDuration && state.recorder && state.recorder.state === "recording") {
             state.recorder.stop();
@@ -3683,21 +3921,7 @@
           state.manualFlip += Math.sign(diff) * Math.min(Math.abs(diff), dt * 1.15);
         }
 
-        const meta = renderSceneBuffer(state.seconds);
-        const modeLabel =
-          state.renderMode === "hd" ? "ORIGINAL HD" :
-          state.renderMode === "pixel" ? `PIXEL MODE (${state.pixelSize}px)` : "HI-RES ASCII";
-
-        if (state.renderMode === "hd") {
-          renderHdToCanvas(state.seconds, meta);
-        } else {
-          const breath = 1.0 + 0.14 * Math.sin(meta.phase);
-          const bloom = computeBloom(breath);
-          if (state.renderMode === "pixel") renderPixelToCanvas(bloom);
-          else renderAsciiToCanvas(bloom);
-        }
-
-        hudMeta.textContent = `${state.theme.name.toUpperCase()} · ${modeLabel} · ${meta.status}`;
+        renderFrameAt(state.seconds);
       }
 
       requestAnimationFrame(tick);
