@@ -263,6 +263,45 @@
       filter: blur(12px);
       pointer-events: none;
     }
+
+    #imgStageWrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.8), 0 0 65px -15px var(--accent-soft);
+      background: #06050c;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #imgCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .chip-active {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(242, 206, 128, 0.75) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(242, 206, 128, 0.22);
+    }
+    .chip-modified::after {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #f7d917;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-white/20">
@@ -271,11 +310,26 @@
   <!-- FULL-SCREEN LUXURY COVER PAGE -->
   <div id="coverPage" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040308] overflow-hidden p-6">
     <canvas id="coverCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-    <div class="relative z-10 flex flex-col items-center text-center max-w-md">
-      <div class="cover-icon-wrap mb-6">
-        <div class="cover-icon-halo"></div>
-        <div class="cover-icon-float">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" shape-rendering="crispEdges" class="w-24 h-36 sm:w-28 sm:h-40">
+
+    <!-- Top-Right Corner Sign Up / Log In Bar -->
+    <div id="coverAuthBar" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
+      <button id="btnCoverLogin" type="button" class="glass-pill hover:bg-white/15 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-100 transition cursor-pointer">
+        Log In
+      </button>
+      <button id="btnCoverSignup" type="button" class="btn-glow px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide cursor-pointer">
+        Sign Up
+      </button>
+      <span id="coverUserPill" class="hidden glass-pill px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-200"></span>
+      <button id="btnCoverLogout" type="button" class="hidden glass-pill hover:bg-red-500/20 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-200 border border-red-500/25 transition cursor-pointer">
+        Log Out
+      </button>
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center text-center max-w-lg w-full">
+      <div id="coverIconWrap" class="cover-icon-wrap mb-6">
+        <div id="coverIconHalo" class="cover-icon-halo"></div>
+        <div id="coverIconFloat" class="cover-icon-float transition-opacity duration-300">
+          <svg id="coverIconSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" shape-rendering="crispEdges" class="w-24 h-36 sm:w-28 sm:h-40">
             <path fill="#000000" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z"/>
             <path fill="#FFF2A6" d="M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z"/>
             <path fill="#F7D917" d="M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z"/>
@@ -286,10 +340,16 @@
       </div>
       <h1 class="gothic-brand text-6xl sm:text-7xl leading-none mb-3 select-none">pixelate</h1>
       <p class="text-xs sm:text-sm tracking-[0.22em] uppercase text-zinc-400 mb-9">Luxury 3D ASCII &amp; Pixel Card Studio</p>
-      <button id="btnEnterStudio" type="button" class="btn-glow px-9 py-4 rounded-2xl font-extrabold text-base tracking-wide flex items-center gap-2.5 cursor-pointer">
-        <span>Let's create</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-      </button>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+        <button id="btnEnterStudio" type="button" class="btn-glow w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+          <span>Let's create cards</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+        <button id="btnEnterImages" type="button" class="glass-pill hover:bg-white/15 border border-amber-300/35 w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide text-amber-100 flex items-center justify-center gap-2.5 transition cursor-pointer">
+          <span>Let's create images</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </button>
+      </div>
     </div>
     <p class="absolute bottom-6 text-[11px] text-zinc-500 tracking-wide text-center px-4">Made and Developed by Abhyuday Sharma (Pixelate)</p>
   </div>
@@ -375,6 +435,9 @@
           <!-- Clean Dropdown Menu Drawer -->
           <div id="headerMenu" class="hidden absolute right-0 top-12 w-56 glass-panel rounded-2xl border border-white/15 p-2 shadow-2xl z-40 flex flex-col gap-1">
             <span id="userBadge" class="hidden px-3 py-2 text-[11px] font-semibold text-amber-200 border-b border-white/10 truncate"></span>
+            <button id="btnSwitchStudio" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-amber-200 transition">
+              Switch to Images Studio
+            </button>
             <button id="btnPastCreations" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-zinc-200 transition flex items-center justify-between">
               <span>Past Creations</span>
               <span id="pastCountBadge" class="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded-full">0</span>
@@ -396,24 +459,26 @@
       </div>
 
       <!-- PAST CREATIONS MODAL -->
-      <div id="pastModal" class="fixed inset-0 z-[53] hidden flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-        <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col p-5 sm:p-6 border border-white/15 relative">
-          <div class="flex items-center justify-between mb-4">
+      <div id="pastModal" class="fixed inset-0 z-[54] hidden flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[82vh] flex flex-col border border-white/15 overflow-hidden">
+          <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
             <div>
-              <h2 class="text-lg font-bold text-white">Past Creations</h2>
-              <p class="text-[11px] text-zinc-400">Saved snapshots &amp; videos from this device</p>
+              <h2 class="text-sm font-bold text-white tracking-wide">Past Creations</h2>
+              <p class="text-[11px] text-zinc-400">Your recently downloaded videos &amp; images on this device</p>
             </div>
             <div class="flex items-center gap-2">
-              <button id="btnClearPast" type="button" class="text-[11px] font-medium text-red-300 hover:text-red-200 px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 transition">Clear All</button>
-              <button id="btnClosePast" type="button" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 text-zinc-300 flex items-center justify-center transition">&times;</button>
+              <button id="btnClearPast" type="button" class="text-[11px] font-semibold text-red-300 hover:text-red-200 px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/20 transition cursor-pointer">
+                Clear All
+              </button>
+              <button id="btnClosePast" type="button" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 text-zinc-300 flex items-center justify-center transition cursor-pointer" aria-label="Close">&times;</button>
             </div>
           </div>
-          <div id="pastGrid" class="flex-1 overflow-y-auto custom-scroll grid grid-cols-2 sm:grid-cols-3 gap-3 pr-1"></div>
+          <div id="pastGrid" class="p-4 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
       </div>
 
-      <!-- 16:9 Live Canvas Stage -->
-      <div class="w-full flex-1 flex items-center justify-center min-h-[220px]">
+      <!-- 16:9 Live Canvas Stage (CARDS STUDIO) -->
+      <div id="cardsStage" class="w-full flex-1 flex flex-col items-center justify-center min-h-[220px]">
         <div id="stageWrap">
           <canvas id="mainCanvas"></canvas>
 
@@ -428,15 +493,38 @@
             <span>Tap card to flip</span>
           </div>
         </div>
+
+        <!-- Bottom HUD Bar -->
+        <div class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 mt-3">
+          <div id="hudMeta" class="text-[11px] font-mono text-zinc-300 glass-pill px-3 py-1.5 rounded-xl">
+            SAPPHIRE ROYALE &middot; HI-RES ASCII &middot; card back
+          </div>
+          <div class="text-[11px] font-mono text-zinc-500 hidden md:block">
+            [P] pixel/ASCII &nbsp; [H] original HD &nbsp; [-/+] pixel size &nbsp; [C] flip &nbsp; [1-6] theme &nbsp; [R] replay &nbsp; [Space] pause
+          </div>
+        </div>
       </div>
 
-      <!-- Bottom HUD Bar -->
-      <div class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 mt-3">
-        <div id="hudMeta" class="text-[11px] font-mono text-zinc-300 glass-pill px-3 py-1.5 rounded-xl">
-          SAPPHIRE ROYALE &middot; HI-RES ASCII &middot; card back
+      <!-- 16:9 Live Canvas Stage (IMAGES STUDIO) -->
+      <div id="imagesStage" class="hidden w-full flex-1 flex flex-col items-center justify-center min-h-[220px]">
+        <div id="imgStageWrap">
+          <canvas id="imgCanvas"></canvas>
+          <div id="imgCompareBadge" class="hidden absolute top-3 left-3 glass-pill px-3 py-1 rounded-full text-[11px] font-semibold text-amber-200 pointer-events-none">
+            ORIGINAL
+          </div>
+          <button id="btnImgCompare" type="button" class="absolute top-3 right-3 glass-pill hover:bg-white/15 px-3 py-1.5 rounded-full text-[11px] font-semibold text-zinc-200 transition cursor-pointer select-none">
+            Hold to Compare
+          </button>
         </div>
-        <div class="text-[11px] font-mono text-zinc-500 hidden md:block">
-          [P] pixel/ASCII &nbsp; [H] original HD &nbsp; [-/+] pixel size &nbsp; [C] flip &nbsp; [1-6] theme &nbsp; [R] replay &nbsp; [Space] pause
+
+        <!-- Images Bottom HUD Bar -->
+        <div class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 mt-3">
+          <div id="imgHudMeta" class="text-[11px] font-mono text-zinc-300 glass-pill px-3 py-1.5 rounded-xl">
+            IMAGE STUDIO &middot; ORIGINAL &middot; STYLE: NONE
+          </div>
+          <button id="btnImgResetAllTop" type="button" class="text-[11px] font-medium text-zinc-400 hover:text-white glass-pill px-3 py-1.5 rounded-xl transition cursor-pointer">
+            Reset All Adjustments
+          </button>
         </div>
       </div>
     </main>
@@ -446,6 +534,8 @@
 
       <div id="userGreeting" class="hidden rounded-2xl bg-white/[0.05] border border-white/10 px-3.5 py-2.5 text-sm font-semibold text-amber-200 tracking-wide"></div>
 
+      <!-- CARDS STUDIO SIDEBAR CONTROLS (STRICTLY UNCHANGED) -->
+      <div id="cardsSidebar" class="flex flex-col gap-4">
       <!-- 1. Picture Upload & Photo Tone -->
       <section>
         <div class="flex items-center justify-between mb-2">
@@ -688,6 +778,210 @@
           Save Current Frame (JPG)
         </button>
       </section>
+      </div>
+
+      <!-- IMAGES STUDIO SIDEBAR CONTROLS (NO TIMINGS; ADJUSTMENTS, STYLES, PIXELATE & ASCII) -->
+      <div id="imagesSidebar" class="hidden flex flex-col gap-4">
+        <!-- 1. Picture Upload -->
+        <section>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-zinc-300">1. Picture</label>
+            <button id="btnImgResetDemo" type="button" class="text-[11px] text-zinc-400 hover:text-white transition hidden">Reset to Demo</button>
+          </div>
+          <div id="imgDropZone" class="relative rounded-2xl border border-dashed border-white/20 hover:border-white/40 bg-white/[0.03] hover:bg-white/[0.06] transition p-3.5 cursor-pointer group flex items-center gap-3">
+            <input id="imgFileInput" type="file" accept="image/*" class="hidden" />
+            <div class="w-11 h-14 rounded-lg bg-white/10 border border-white/15 overflow-hidden shrink-0 flex items-center justify-center text-zinc-300">
+              <svg id="imgThumbIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <img id="imgThumbImg" class="hidden w-full h-full object-cover" alt="Preview" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-white truncate" id="imgFileNameLabel">Upload or Drop Photo</p>
+              <p class="text-[11px] text-zinc-400">JPG, PNG, WebP &middot; Live Image Studio</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Studio Section Switcher Tabs -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+          <button id="imgTabAdjust" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow">
+            Adjustment
+          </button>
+          <button id="imgTabStyle" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+            Picture Style
+          </button>
+          <button id="imgTabRender" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+            Pixel / ASCII
+          </button>
+        </div>
+
+        <!-- PANEL A: PICTURE ADJUSTMENT (17 CONTROLS + UNIFIED CONTROL BAR) -->
+        <section id="imgPanelAdjust" class="space-y-3">
+          <!-- Active Control Bar -->
+          <div class="rounded-2xl bg-white/[0.05] border border-white/12 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="imgActiveAdjLabel" class="text-xs font-bold text-amber-200 tracking-wide">Exposure</span>
+              <div class="flex items-center gap-2">
+                <span id="imgActiveAdjVal" class="text-xs font-mono text-white">0</span>
+                <button id="btnImgResetSingleAdj" type="button" class="text-[10px] px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-200 transition">Reset</button>
+              </div>
+            </div>
+            <input id="imgAdjBar" type="range" min="-100" max="100" step="1" value="0" />
+
+            <!-- Extra Crop Controls (visible when Crop is active) -->
+            <div id="imgCropExtras" class="hidden pt-1 space-y-2 border-t border-white/10">
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-crop-ratio="free" class="crop-ratio-btn chip-active px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">Original</button>
+                <button type="button" data-crop-ratio="1:1" class="crop-ratio-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">1:1</button>
+                <button type="button" data-crop-ratio="4:5" class="crop-ratio-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">4:5</button>
+                <button type="button" data-crop-ratio="4:3" class="crop-ratio-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">4:3</button>
+                <button type="button" data-crop-ratio="16:9" class="crop-ratio-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">16:9</button>
+                <button type="button" data-crop-ratio="9:16" class="crop-ratio-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">9:16</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[10px] text-zinc-400 mb-0.5"><span>Pan X</span><span id="imgCropXVal" class="font-mono text-white">0%</span></div>
+                  <input id="imgCropXBar" type="range" min="-100" max="100" step="1" value="0" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] text-zinc-400 mb-0.5"><span>Pan Y</span><span id="imgCropYVal" class="font-mono text-white">0%</span></div>
+                  <input id="imgCropYBar" type="range" min="-100" max="100" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Extra Alignment Controls (visible when Alignment is active) -->
+            <div id="imgAlignExtras" class="hidden pt-1 flex items-center gap-1.5 border-t border-white/10">
+              <button id="btnImgRotLeft" type="button" class="flex-1 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">-90&deg;</button>
+              <button id="btnImgRotRight" type="button" class="flex-1 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">+90&deg;</button>
+              <button id="btnImgFlipH" type="button" class="flex-1 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">Flip H</button>
+              <button id="btnImgFlipV" type="button" class="flex-1 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">Flip V</button>
+            </div>
+          </div>
+
+          <!-- 17 Picture Adjustment Selectors -->
+          <div id="imgAdjGrid" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-adj="crop" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Crop</button>
+            <button type="button" data-adj="alignment" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Alignment</button>
+            <button type="button" data-adj="exposure" class="img-adj-btn chip-active px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Exposure</button>
+            <button type="button" data-adj="brilliance" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Brilliance</button>
+            <button type="button" data-adj="highlights" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Highlights</button>
+            <button type="button" data-adj="shadows" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Shadows</button>
+            <button type="button" data-adj="contrast" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Contrast</button>
+            <button type="button" data-adj="brightness" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Brightness</button>
+            <button type="button" data-adj="blackPoint" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Black Point</button>
+            <button type="button" data-adj="saturation" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Saturation</button>
+            <button type="button" data-adj="vibrance" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Vibrance</button>
+            <button type="button" data-adj="temperature" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Colour Temp</button>
+            <button type="button" data-adj="tone" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Tone</button>
+            <button type="button" data-adj="sharpness" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Sharpness</button>
+            <button type="button" data-adj="definition" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Definition</button>
+            <button type="button" data-adj="noiseReduction" class="img-adj-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Noise Reduction</button>
+            <button type="button" data-adj="vignette" class="img-adj-btn col-span-2 px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Vignette</button>
+          </div>
+        </section>
+
+        <!-- PANEL B: PICTURE STYLE (25 STYLES + INTENSITY CONTROL BAR + PEN SKETCH COLOUR) -->
+        <section id="imgPanelStyle" class="hidden space-y-3">
+          <div class="rounded-2xl bg-white/[0.05] border border-white/12 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-200">Style Intensity</span>
+              <span id="imgStyleIntensityVal" class="text-xs font-mono text-white">85%</span>
+            </div>
+            <input id="imgStyleIntensityBar" type="range" min="0" max="100" step="1" value="85" />
+          </div>
+
+          <!-- Pen Sketch Ink Colour Provision (shown when Pen Sketch is selected) -->
+          <div id="imgPenColorWrap" class="hidden rounded-2xl bg-white/[0.05] border border-amber-300/30 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-200">Pen Mark Colour</span>
+              <span id="imgPenColorHex" class="text-[11px] font-mono text-zinc-300">#102a72</span>
+            </div>
+            <p class="text-[10px] text-zinc-400">Pick pen ink colour by tapping the box or preset dots below</p>
+            <div class="flex items-center gap-2">
+              <label class="w-8 h-8 rounded-lg border border-white/25 overflow-hidden cursor-pointer shrink-0">
+                <input id="imgPenColorPicker" type="color" value="#102a72" class="w-12 h-12 -m-2 cursor-pointer bg-transparent border-0" />
+              </label>
+              <button type="button" data-pencol="#102a72" class="pen-col-btn w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background:#102a72" title="Royal Blue Ink"></button>
+              <button type="button" data-pencol="#111116" class="pen-col-btn w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background:#111116" title="Black Ink"></button>
+              <button type="button" data-pencol="#9f1239" class="pen-col-btn w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background:#9f1239" title="Crimson Ink"></button>
+              <button type="button" data-pencol="#065f46" class="pen-col-btn w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background:#065f46" title="Emerald Ink"></button>
+              <button type="button" data-pencol="#6d28d9" class="pen-col-btn w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background:#6d28d9" title="Violet Ink"></button>
+              <button type="button" data-pencol="#92400e" class="pen-col-btn w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background:#92400e" title="Sepia Ink"></button>
+            </div>
+          </div>
+
+          <div id="imgStyleGrid" class="grid grid-cols-2 gap-1.5 max-h-[300px] overflow-y-auto custom-scroll pr-1">
+            <button type="button" data-style="none" class="img-style-btn chip-active px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Original (None)</button>
+            <button type="button" data-style="primrose" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Primrose</button>
+            <button type="button" data-style="neon" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Neon</button>
+            <button type="button" data-style="cold_flash" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Cold Flash</button>
+            <button type="button" data-style="warm_flash" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Warm Flash</button>
+            <button type="button" data-style="fresh" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Fresh</button>
+            <button type="button" data-style="vintage" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Vintage</button>
+            <button type="button" data-style="clear" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Clear</button>
+            <button type="button" data-style="bold_bw" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Bold B&amp;W</button>
+            <button type="button" data-style="vivid" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Vivid</button>
+            <button type="button" data-style="shine" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Shine</button>
+            <button type="button" data-style="serenity" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Serenity</button>
+            <button type="button" data-style="natural" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Natural</button>
+            <button type="button" data-style="food" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Food</button>
+            <button type="button" data-style="cool" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Cool</button>
+            <button type="button" data-style="warm" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Warm</button>
+            <button type="button" data-style="vibrant" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Vibrant</button>
+            <button type="button" data-style="faded" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Faded</button>
+            <button type="button" data-style="bw" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">B&amp;W</button>
+            <button type="button" data-style="monochrome" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Monochrome</button>
+            <button type="button" data-style="golden" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Golden</button>
+            <button type="button" data-style="warm_cool" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Warm &amp; Cool</button>
+            <button type="button" data-style="pink_teal" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Pink &amp; Teal</button>
+            <button type="button" data-style="night_city" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Night City</button>
+            <button type="button" data-style="pencil_sketch" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Pencil Sketch</button>
+            <button type="button" data-style="pen_sketch" class="img-style-btn px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/12 border border-white/10 text-[11px] font-medium text-zinc-200 text-left transition truncate">Pen Sketch</button>
+          </div>
+        </section>
+
+        <!-- PANEL C: PIXELATE & ASCII RENDER MODES (SAME AS CARDS) -->
+        <section id="imgPanelRender" class="hidden space-y-3">
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+            <button id="btnImgModeNormal" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow">Normal</button>
+            <button id="btnImgModePixel" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">Pixelate</button>
+            <button id="btnImgModeAscii" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">ASCII</button>
+          </div>
+
+          <div id="imgPixelControlWrap" class="hidden rounded-2xl bg-white/[0.05] border border-white/12 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-amber-200">Pixel Block Size</span>
+              <span id="imgPixelSizeVal" class="font-mono text-white">10 px</span>
+            </div>
+            <input id="imgPixelSizeBar" type="range" min="4" max="28" step="2" value="10" />
+          </div>
+
+          <div id="imgAsciiControlWrap" class="hidden rounded-2xl bg-white/[0.05] border border-white/12 p-3 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-amber-200">ASCII Intensity</span>
+                <span id="imgAsciiIntensityVal" class="font-mono text-white">100%</span>
+              </div>
+              <input id="imgAsciiIntensityBar" type="range" min="20" max="100" step="5" value="100" />
+            </div>
+            <div>
+              <label for="imgAsciiWordInput" class="block text-[11px] text-zinc-400 mb-1">ASCII Fill Text</label>
+              <input id="imgAsciiWordInput" type="text" maxlength="32" placeholder="portraitlightglow" class="w-full rounded-xl bg-white/[0.06] border border-white/12 focus:border-white/35 px-3 py-1.5 text-xs font-mono text-white placeholder-zinc-500 outline-none transition" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Download Image Buttons -->
+        <section class="pt-1 space-y-2">
+          <button id="btnImgDownloadJpg" type="button" class="btn-glow w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+            <span>Download Image (JPG)</span>
+          </button>
+          <button id="btnImgDownloadPng" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/12 text-xs font-semibold text-zinc-200 transition cursor-pointer">
+            Download Lossless (PNG)
+          </button>
+        </section>
+      </div>
 
       <footer class="pt-2 pb-1 text-center text-[11px] text-zinc-500">
         Made and Developed by Abhyuday Sharma (Pixelate)
@@ -2816,24 +3110,24 @@
     const coverPage = document.getElementById("coverPage");
     const coverCanvas = document.getElementById("coverCanvas");
     const coverCtx = coverCanvas.getContext("2d");
+    const coverIconWrap = document.getElementById("coverIconWrap");
+    const coverIconFloat = document.getElementById("coverIconFloat");
+    const coverIconSvg = document.getElementById("coverIconSvg");
+    const btnCoverLogin = document.getElementById("btnCoverLogin");
+    const btnCoverSignup = document.getElementById("btnCoverSignup");
+    const coverUserPill = document.getElementById("coverUserPill");
+    const btnCoverLogout = document.getElementById("btnCoverLogout");
     const whirlCanvas = document.getElementById("whirlCanvas");
     const whirlCtx = whirlCanvas.getContext("2d");
     const btnEnterStudio = document.getElementById("btnEnterStudio");
+    const btnEnterImages = document.getElementById("btnEnterImages");
     const mainApp = document.getElementById("mainApp");
 
-    const authModal = document.getElementById("authModal");
-    const btnCloseAuth = document.getElementById("btnCloseAuth");
-    const tabSignUp = document.getElementById("tabSignUp");
-    const tabLogIn = document.getElementById("tabLogIn");
-    const signUpForm = document.getElementById("signUpForm");
-    const logInForm = document.getElementById("logInForm");
-    const authError = document.getElementById("authError");
-    const suName = document.getElementById("suName");
-    const suContact = document.getElementById("suContact");
-    const suPassword = document.getElementById("suPassword");
-    const liContact = document.getElementById("liContact");
-    const liPassword = document.getElementById("liPassword");
-
+    const cardsStage = document.getElementById("cardsStage");
+    const imagesStage = document.getElementById("imagesStage");
+    const cardsSidebar = document.getElementById("cardsSidebar");
+    const imagesSidebar = document.getElementById("imagesSidebar");
+    const btnSwitchStudio = document.getElementById("btnSwitchStudio");
     const btnMenuToggle = document.getElementById("btnMenuToggle");
     const headerMenu = document.getElementById("headerMenu");
     const userBadge = document.getElementById("userBadge");
@@ -2946,10 +3240,19 @@
         userGreeting.textContent = `Greetings, ${user.name}. Let's create`;
         userGreeting.classList.remove("hidden");
         btnLogout.classList.remove("hidden");
+        btnCoverLogin.classList.add("hidden");
+        btnCoverSignup.classList.add("hidden");
+        coverUserPill.textContent = `Hi, ${user.name}`;
+        coverUserPill.classList.remove("hidden");
+        btnCoverLogout.classList.remove("hidden");
       } else {
         userBadge.classList.add("hidden");
         userGreeting.classList.add("hidden");
         btnLogout.classList.add("hidden");
+        btnCoverLogin.classList.remove("hidden");
+        btnCoverSignup.classList.remove("hidden");
+        coverUserPill.classList.add("hidden");
+        btnCoverLogout.classList.add("hidden");
       }
     }
 
@@ -2958,19 +3261,25 @@
       pastCountBadge.textContent = String(list.length);
     }
 
-    function addPastCreation(typeLabel, ext) {
+    function addPastCreation(typeLabel, ext, sourceCanvas = mainCanvas, customTitle = null, customTheme = null) {
       try {
         const thumbC = document.createElement("canvas");
         thumbC.width = 320;
         thumbC.height = 180;
-        thumbC.getContext("2d").drawImage(mainCanvas, 0, 0, 320, 180);
+        const tctx = thumbC.getContext("2d");
+        tctx.fillStyle = "#06050c";
+        tctx.fillRect(0, 0, 320, 180);
+        const sw = sourceCanvas.width || 320, sh = sourceCanvas.height || 180;
+        const sc = Math.min(320 / sw, 180 / sh);
+        const dw = sw * sc, dh = sh * sc;
+        tctx.drawImage(sourceCanvas, (320 - dw) * 0.5, (180 - dh) * 0.5, dw, dh);
         const thumb = thumbC.toDataURL("image/jpeg", 0.72);
         const list = getPastCreations();
         list.unshift({
           id: Date.now(),
           thumb,
-          title: state.message || "CARD",
-          theme: state.theme.name,
+          title: customTitle || state.message || "CARD",
+          theme: customTheme || state.theme.name,
           mode: state.renderMode.toUpperCase(),
           type: typeLabel,
           ext,
@@ -3022,11 +3331,99 @@
     }
 
     // =========================================================================
-    // COVER PAGE STARDUST + WHIRL & SWISH AUDIO/VISUAL TRANSITION
+    // COVER PAGE STARDUST + RETURNING-USER PIXEL BURST ("Greetings [name]")
     // =========================================================================
     let entered = false;
+    let activeStudio = "cards"; // "cards" | "images"
+    let pendingStudio = null;
     let coverActive = true;
     let coverStars = [];
+    let pixelBurst = {
+      active: false,
+      startMs: 0,
+      particles: [],
+      userName: "",
+    };
+
+    function resetCoverIconState() {
+      pixelBurst.active = false;
+      pixelBurst.particles = [];
+      coverIconFloat.style.opacity = "1";
+    }
+
+    function startCoverPixelBurst(name) {
+      if (!name || !coverActive) return;
+      const w = coverCanvas.width;
+      const h = coverCanvas.height;
+      const iconRect = coverIconSvg.getBoundingClientRect();
+      const icx = iconRect.width > 0 ? iconRect.left + iconRect.width * 0.5 : w * 0.5;
+      const icy = iconRect.height > 0 ? iconRect.top + iconRect.height * 0.5 : h * 0.34;
+      const iw = iconRect.width > 0 ? iconRect.width : 96;
+      const ih = iconRect.height > 0 ? iconRect.height : 144;
+
+      // Sample target pixel coordinates for "Greetings [name]"
+      const greetingText = `Greetings ${name}`;
+      const off = document.createElement("canvas");
+      const maxTextW = Math.min(w * 0.88, 680);
+      const offW = Math.max(260, Math.round(maxTextW));
+      const offH = 120;
+      off.width = offW;
+      off.height = offH;
+      const octx = off.getContext("2d");
+      let fSize = Math.min(48, Math.max(24, Math.floor(offW / Math.max(8, greetingText.length * 0.62))));
+      octx.font = `800 ${fSize}px 'Inter', system-ui, sans-serif`;
+      while (fSize > 16 && octx.measureText(greetingText).width > offW - 24) {
+        fSize -= 2;
+        octx.font = `800 ${fSize}px 'Inter', system-ui, sans-serif`;
+      }
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillStyle = "#ffffff";
+      octx.fillText(greetingText, offW * 0.5, offH * 0.5);
+
+      const td = octx.getImageData(0, 0, offW, offH).data;
+      const targets = [];
+      const step = offW > 460 ? 4 : 3;
+      const targetLeft = w * 0.5 - offW * 0.5;
+      const targetTop = icy - offH * 0.5;
+      for (let y = 0; y < offH; y += step) {
+        for (let x = 0; x < offW; x += step) {
+          if (td[(y * offW + x) * 4 + 3] > 110) {
+            targets.push({ tx: targetLeft + x, ty: targetTop + y });
+          }
+        }
+      }
+
+      // Pixelate 'P' icon palette
+      const palette = ["#FFF2A6", "#F7D917", "#F2791D", "#E84E1B", "#FFE98A"];
+      const particles = [];
+      for (let i = 0; i < targets.length; i++) {
+        const tg = targets[i];
+        // Start tightly inside the P icon silhouette
+        const sx = icx + (Math.random() - 0.5) * iw * 0.85;
+        const sy = icy + (Math.random() - 0.5) * ih * 0.85;
+        const ang = Math.atan2(sy - icy, sx - icx) + (Math.random() - 0.5) * 1.1;
+        const spd = 110 + Math.random() * 240;
+        particles.push({
+          sx,
+          sy,
+          bx: sx + Math.cos(ang) * spd,
+          by: sy + Math.sin(ang) * spd,
+          tx: tg.tx,
+          ty: tg.ty,
+          size: step - 0.6,
+          col: palette[i % palette.length],
+          ph: Math.random() * TAU,
+          delay: Math.random() * 0.14,
+        });
+      }
+
+      pixelBurst.active = true;
+      pixelBurst.startMs = performance.now();
+      pixelBurst.particles = particles;
+      pixelBurst.userName = name;
+      coverIconFloat.style.opacity = "0";
+    }
 
     function resizeCoverCanvas() {
       coverCanvas.width = window.innerWidth;
@@ -3043,6 +3440,9 @@
           ph: Math.random() * TAU,
           gold: Math.random() > 0.45,
         });
+      }
+      if (pixelBurst.active && pixelBurst.userName) {
+        startCoverPixelBurst(pixelBurst.userName);
       }
     }
     resizeCoverCanvas();
@@ -3073,6 +3473,40 @@
         coverCtx.arc(st.x, st.y, st.r, 0, TAU);
         coverCtx.fill();
       }
+
+      // Render Pixel Burst -> Rearrange into "Greetings [name]"
+      if (pixelBurst.active && pixelBurst.particles.length > 0) {
+        const elapsed = (ts - pixelBurst.startMs) / 1000;
+        const burstEnd = 0.75;
+        const formEnd = 2.05;
+        coverCtx.save();
+        for (const p of pixelBurst.particles) {
+          const lt = Math.max(0, elapsed - p.delay);
+          let px, py, sc = 1;
+          if (lt < burstEnd) {
+            // Phase 1: Explosive outward pixel burst from the P icon
+            const u = 1 - Math.pow(1 - clamp(lt / burstEnd, 0, 1), 3);
+            px = mixVal(p.sx, p.bx, u);
+            py = mixVal(p.sy, p.by, u);
+            sc = 1.25 - 0.25 * u;
+          } else if (lt < formEnd) {
+            // Phase 2: Pixels swirl & magnetically rearrange into "Greetings [name]"
+            const u = smoothstep(0, 1, (lt - burstEnd) / (formEnd - burstEnd));
+            const swirl = Math.sin(Math.PI * u) * 26;
+            px = mixVal(p.bx, p.tx, u) + Math.cos(p.ph + u * 4.5) * swirl;
+            py = mixVal(p.by, p.ty, u) + Math.sin(p.ph + u * 4.5) * swirl;
+          } else {
+            // Phase 3: Crisp luminous pixel text with gentle breathing shimmer
+            px = p.tx;
+            py = p.ty + Math.sin(t * 2.4 + p.tx * 0.03) * 1.1;
+          }
+          const sz = p.size * sc;
+          coverCtx.fillStyle = p.col;
+          coverCtx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+        coverCtx.restore();
+      }
+
       requestAnimationFrame(drawCoverLoop);
     }
     requestAnimationFrame(drawCoverLoop);
@@ -3104,29 +3538,55 @@
         nGain.gain.linearRampToValueAtTime(0.14, now + 0.28);
         nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.84);
 
-        noise.connect(filt).connect(nGain).connect(actx.destination);
+        noise.connect(filt);
+        filt.connect(nGain);
+        nGain.connect(actx.destination);
         noise.start(now);
+        noise.stop(now + 0.85);
 
-        // Shimmering musical chime
+        // Soft crystalline chime sweep
         const osc = actx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(440, now + 0.12);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.55);
         const oGain = actx.createGain();
-        oGain.gain.setValueAtTime(0.001, now + 0.12);
-        oGain.gain.linearRampToValueAtTime(0.06, now + 0.22);
-        oGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
-        osc.connect(oGain).connect(actx.destination);
-        osc.start(now + 0.12);
-        osc.stop(now + 0.88);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.52);
+        oGain.gain.setValueAtTime(0.001, now);
+        oGain.gain.linearRampToValueAtTime(0.06, now + 0.16);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc.connect(oGain);
+        oGain.connect(actx.destination);
+        osc.start(now);
+        osc.stop(now + 0.75);
+
+        setTimeout(() => { try { actx.close(); } catch {} }, 1000);
       } catch {
-        // Ignore audio autoplay restriction if any
+        // Ignore audio autoplay restrictions
       }
     }
 
-    function enterStudioWithWhirl(user) {
-      if (entered) return;
+    function setActiveStudio(studio) {
+      activeStudio = studio === "images" ? "images" : "cards";
+      const isImages = activeStudio === "images";
+      cardsStage.classList.toggle("hidden", isImages);
+      cardsSidebar.classList.toggle("hidden", isImages);
+      imagesStage.classList.toggle("hidden", !isImages);
+      imagesSidebar.classList.toggle("hidden", !isImages);
+      btnPause.classList.toggle("hidden", isImages);
+      btnReplay.classList.toggle("hidden", isImages);
+      btnFlip.classList.toggle("hidden", isImages);
+      btnSwitchStudio.textContent = isImages ? "Switch to Cards Studio" : "Switch to Images Studio";
+      if (isImages) {
+        scheduleImageRender();
+      }
+    }
+
+    function enterStudioWithWhirl(user, studio = "cards") {
+      if (entered) {
+        setActiveStudio(studio);
+        return;
+      }
       entered = true;
+      setActiveStudio(studio);
       updateUserUI(user);
       playWhirlSwishSound();
 
@@ -3193,41 +3653,76 @@
     }
 
     // =========================================================================
-    // AUTH MODAL CONTROLS (SIGN UP / LOG IN)
+    // AUTH MODAL (SIGN UP / LOG IN)
     // =========================================================================
+    const authModal = document.getElementById("authModal");
+    const btnCloseAuth = document.getElementById("btnCloseAuth");
+    const tabSignUp = document.getElementById("tabSignUp");
+    const tabLogIn = document.getElementById("tabLogIn");
+    const authError = document.getElementById("authError");
+    const signUpForm = document.getElementById("signUpForm");
+    const logInForm = document.getElementById("logInForm");
+    const suName = document.getElementById("suName");
+    const suContact = document.getElementById("suContact");
+    const suPassword = document.getElementById("suPassword");
+    const liContact = document.getElementById("liContact");
+    const liPassword = document.getElementById("liPassword");
+
     function showAuthError(msg) {
       if (!msg) {
-        authError.classList.add("hidden");
         authError.textContent = "";
-      } else {
-        authError.textContent = msg;
-        authError.classList.remove("hidden");
+        authError.classList.add("hidden");
+        return;
       }
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
     }
 
-    function switchAuthTab(mode) {
+    function switchAuthTab(tab) {
       showAuthError("");
-      if (mode === "signup") {
-        tabSignUp.className = "py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow";
-        tabLogIn.className = "py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white";
-        signUpForm.classList.remove("hidden");
-        logInForm.classList.add("hidden");
-      } else {
-        tabLogIn.className = "py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow";
-        tabSignUp.className = "py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white";
-        logInForm.classList.remove("hidden");
-        signUpForm.classList.add("hidden");
-      }
+      const isSignUp = tab === "signup";
+      tabSignUp.className = isSignUp
+        ? "py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow"
+        : "py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white";
+      tabLogIn.className = !isSignUp
+        ? "py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow"
+        : "py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white";
+      signUpForm.classList.toggle("hidden", !isSignUp);
+      logInForm.classList.toggle("hidden", isSignUp);
     }
+
+    function openAuthModal(defaultTab, targetStudio = null) {
+      pendingStudio = targetStudio;
+      switchAuthTab(defaultTab);
+      authModal.classList.remove("hidden");
+      if (defaultTab === "signup") suName.focus();
+      else liContact.focus();
+    }
+
+    btnCoverSignup.addEventListener("click", () => openAuthModal("signup", null));
+    btnCoverLogin.addEventListener("click", () => openAuthModal("login", null));
+    btnCoverLogout.addEventListener("click", () => {
+      saveSession(null);
+      updateUserUI(null);
+      resetCoverIconState();
+      showToast("Logged out");
+    });
 
     btnEnterStudio.addEventListener("click", () => {
       const session = getSession();
       if (session && session.name) {
-        enterStudioWithWhirl(session);
+        enterStudioWithWhirl(session, "cards");
       } else {
-        switchAuthTab("signup");
-        authModal.classList.remove("hidden");
-        suName.focus();
+        openAuthModal("signup", "cards");
+      }
+    });
+
+    btnEnterImages.addEventListener("click", () => {
+      const session = getSession();
+      if (session && session.name) {
+        enterStudioWithWhirl(session, "images");
+      } else {
+        openAuthModal("signup", "images");
       }
     });
 
@@ -3261,7 +3756,14 @@
       authModal.classList.add("hidden");
       signUpForm.reset();
       showToast(`Welcome, ${name}!`);
-      enterStudioWithWhirl(session);
+      updateUserUI(session);
+      if (pendingStudio) {
+        const dest = pendingStudio;
+        pendingStudio = null;
+        enterStudioWithWhirl(session, dest);
+      } else {
+        setTimeout(() => startCoverPixelBurst(name), 250);
+      }
     });
 
     logInForm.addEventListener("submit", (e) => {
@@ -3279,12 +3781,25 @@
       authModal.classList.add("hidden");
       logInForm.reset();
       showToast(`Welcome back, ${found.name}!`);
-      enterStudioWithWhirl(session);
+      updateUserUI(session);
+      if (pendingStudio) {
+        const dest = pendingStudio;
+        pendingStudio = null;
+        enterStudioWithWhirl(session, dest);
+      } else {
+        setTimeout(() => startCoverPixelBurst(found.name), 250);
+      }
     });
 
     // =========================================================================
     // HEADER HAMBURGER MENU & PAST CREATIONS MODAL
     // =========================================================================
+    btnSwitchStudio.addEventListener("click", () => {
+      headerMenu.classList.add("hidden");
+      if (state.isRecording) return;
+      setActiveStudio(activeStudio === "cards" ? "images" : "cards");
+    });
+
     btnMenuToggle.addEventListener("click", (e) => {
       e.stopPropagation();
       headerMenu.classList.toggle("hidden");
@@ -3315,6 +3830,7 @@
       headerMenu.classList.add("hidden");
       saveSession(null);
       updateUserUI(null);
+      resetCoverIconState();
       entered = false;
       coverActive = true;
       coverPage.classList.remove("hidden", "whirling");
@@ -3544,7 +4060,7 @@
     mainCanvas.addEventListener("click", triggerFlip);
 
     window.addEventListener("keydown", (e) => {
-      if (!entered || state.isRecording) return;
+      if (!entered || activeStudio !== "cards" || state.isRecording) return;
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       const key = e.key.toLowerCase();
@@ -3892,7 +4408,7 @@
       const dt = Math.min((ts - state.lastTs) / 1000, 0.08);
       state.lastTs = ts;
 
-      if (entered && cardData && smokeEngine) {
+      if (entered && activeStudio === "cards" && cardData && smokeEngine) {
         if (state.isRecording && state.recMode === "webcodecs") {
           // WebCodecs exporter drives deterministic frame-by-frame rendering
           requestAnimationFrame(tick);
@@ -3928,6 +4444,872 @@
     }
 
     // =========================================================================
+    // IMAGES STUDIO ENGINE (17 ADJUSTMENTS, 25 STYLES, PIXELATE & HI-RES ASCII)
+    // =========================================================================
+    const imgCanvas = document.getElementById("imgCanvas");
+    const imgCtx = imgCanvas.getContext("2d", { willReadFrequently: true });
+    const imgDropZone = document.getElementById("imgDropZone");
+    const imgFileInput = document.getElementById("imgFileInput");
+    const imgThumbIcon = document.getElementById("imgThumbIcon");
+    const imgThumbImg = document.getElementById("imgThumbImg");
+    const imgFileNameLabel = document.getElementById("imgFileNameLabel");
+    const btnImgResetDemo = document.getElementById("btnImgResetDemo");
+
+    const imgTabAdjust = document.getElementById("imgTabAdjust");
+    const imgTabStyle = document.getElementById("imgTabStyle");
+    const imgTabRender = document.getElementById("imgTabRender");
+    const imgPanelAdjust = document.getElementById("imgPanelAdjust");
+    const imgPanelStyle = document.getElementById("imgPanelStyle");
+    const imgPanelRender = document.getElementById("imgPanelRender");
+
+    const imgActiveAdjLabel = document.getElementById("imgActiveAdjLabel");
+    const imgActiveAdjVal = document.getElementById("imgActiveAdjVal");
+    const imgAdjBar = document.getElementById("imgAdjBar");
+    const btnImgResetSingleAdj = document.getElementById("btnImgResetSingleAdj");
+    const imgCropExtras = document.getElementById("imgCropExtras");
+    const imgCropXBar = document.getElementById("imgCropXBar");
+    const imgCropYBar = document.getElementById("imgCropYBar");
+    const imgCropXVal = document.getElementById("imgCropXVal");
+    const imgCropYVal = document.getElementById("imgCropYVal");
+    const imgAlignExtras = document.getElementById("imgAlignExtras");
+    const btnImgRotLeft = document.getElementById("btnImgRotLeft");
+    const btnImgRotRight = document.getElementById("btnImgRotRight");
+    const btnImgFlipH = document.getElementById("btnImgFlipH");
+    const btnImgFlipV = document.getElementById("btnImgFlipV");
+
+    const imgStyleIntensityBar = document.getElementById("imgStyleIntensityBar");
+    const imgStyleIntensityVal = document.getElementById("imgStyleIntensityVal");
+    const imgPenColorWrap = document.getElementById("imgPenColorWrap");
+    const imgPenColorPicker = document.getElementById("imgPenColorPicker");
+    const imgPenColorHex = document.getElementById("imgPenColorHex");
+
+    const btnImgModeNormal = document.getElementById("btnImgModeNormal");
+    const btnImgModePixel = document.getElementById("btnImgModePixel");
+    const btnImgModeAscii = document.getElementById("btnImgModeAscii");
+    const imgPixelControlWrap = document.getElementById("imgPixelControlWrap");
+    const imgPixelSizeBar = document.getElementById("imgPixelSizeBar");
+    const imgPixelSizeVal = document.getElementById("imgPixelSizeVal");
+    const imgAsciiControlWrap = document.getElementById("imgAsciiControlWrap");
+    const imgAsciiIntensityBar = document.getElementById("imgAsciiIntensityBar");
+    const imgAsciiIntensityVal = document.getElementById("imgAsciiIntensityVal");
+    const imgAsciiWordInput = document.getElementById("imgAsciiWordInput");
+
+    const btnImgCompare = document.getElementById("btnImgCompare");
+    const imgCompareBadge = document.getElementById("imgCompareBadge");
+    const imgHudMeta = document.getElementById("imgHudMeta");
+    const btnImgResetAllTop = document.getElementById("btnImgResetAllTop");
+    const btnImgDownloadJpg = document.getElementById("btnImgDownloadJpg");
+    const btnImgDownloadPng = document.getElementById("btnImgDownloadPng");
+
+    const ADJ_META = {
+      crop:           { label: "Crop Zoom",       min: 100,  max: 300, step: 1, def: 100, unit: "%" },
+      alignment:      { label: "Alignment",       min: -45,  max: 45,  step: 0.5, def: 0, unit: "°" },
+      exposure:       { label: "Exposure",        min: -100, max: 100, step: 1, def: 0, unit: "" },
+      brilliance:     { label: "Brilliance",      min: -100, max: 100, step: 1, def: 0, unit: "" },
+      highlights:     { label: "Highlights",      min: -100, max: 100, step: 1, def: 0, unit: "" },
+      shadows:        { label: "Shadows",         min: -100, max: 100, step: 1, def: 0, unit: "" },
+      contrast:       { label: "Contrast",        min: -100, max: 100, step: 1, def: 0, unit: "" },
+      brightness:     { label: "Brightness",      min: -100, max: 100, step: 1, def: 0, unit: "" },
+      blackPoint:     { label: "Black Point",     min: -100, max: 100, step: 1, def: 0, unit: "" },
+      saturation:     { label: "Saturation",      min: -100, max: 100, step: 1, def: 0, unit: "" },
+      vibrance:       { label: "Vibrance",        min: -100, max: 100, step: 1, def: 0, unit: "" },
+      temperature:    { label: "Colour Temp",     min: -100, max: 100, step: 1, def: 0, unit: "" },
+      tone:           { label: "Tone",            min: -100, max: 100, step: 1, def: 0, unit: "" },
+      sharpness:      { label: "Sharpness",       min: 0,    max: 100, step: 1, def: 0, unit: "" },
+      definition:     { label: "Definition",      min: 0,    max: 100, step: 1, def: 0, unit: "" },
+      noiseReduction: { label: "Noise Reduction", min: 0,    max: 100, step: 1, def: 0, unit: "" },
+      vignette:       { label: "Vignette",        min: -100, max: 100, step: 1, def: 0, unit: "" },
+    };
+
+    const STYLE_LABELS = {
+      none: "None", primrose: "Primrose", neon: "Neon", cold_flash: "Cold Flash",
+      warm_flash: "Warm Flash", fresh: "Fresh", vintage: "Vintage", clear: "Clear",
+      bold_bw: "Bold B&W", vivid: "Vivid", shine: "Shine", serenity: "Serenity",
+      natural: "Natural", food: "Food", cool: "Cool", warm: "Warm", vibrant: "Vibrant",
+      faded: "Faded", bw: "B&W", monochrome: "Monochrome", golden: "Golden",
+      warm_cool: "Warm & Cool", pink_teal: "Pink & Teal", night_city: "Night City",
+      pencil_sketch: "Pencil Sketch", pen_sketch: "Pen Sketch",
+    };
+
+    function createDefaultImgAdj() {
+      const o = {};
+      for (const k of Object.keys(ADJ_META)) o[k] = ADJ_META[k].def;
+      return o;
+    }
+
+    const imgState = {
+      source: demoCanvas,
+      fileName: "pixelate-image",
+      activeAdj: "exposure",
+      adj: createDefaultImgAdj(),
+      cropRatio: "free",
+      cropX: 0,
+      cropY: 0,
+      rot90: 0,
+      flipH: false,
+      flipV: false,
+      style: "none",
+      styleIntensity: 85,
+      penColor: "#102a72",
+      renderMode: "normal", // "normal" | "pixel" | "ascii"
+      pixelSize: 10,
+      asciiIntensity: 100,
+      asciiWord: "portraitlightglow",
+      comparing: false,
+    };
+
+    let imgRenderQueued = false;
+    function scheduleImageRender() {
+      if (imgRenderQueued) return;
+      imgRenderQueued = true;
+      requestAnimationFrame(() => {
+        imgRenderQueued = false;
+        renderImageStudio(720, imgCanvas);
+      });
+    }
+
+    function syncAdjControlBar() {
+      const key = imgState.activeAdj;
+      const meta = ADJ_META[key];
+      const val = imgState.adj[key];
+      imgActiveAdjLabel.textContent = meta.label;
+      imgAdjBar.min = String(meta.min);
+      imgAdjBar.max = String(meta.max);
+      imgAdjBar.step = String(meta.step);
+      imgAdjBar.value = String(val);
+      imgActiveAdjVal.textContent = `${val}${meta.unit}`;
+
+      imgCropExtras.classList.toggle("hidden", key !== "crop");
+      imgAlignExtras.classList.toggle("hidden", key !== "alignment");
+
+      document.querySelectorAll(".img-adj-btn").forEach((btn) => {
+        const k = btn.dataset.adj;
+        btn.classList.toggle("chip-active", k === key);
+        let modified = imgState.adj[k] !== ADJ_META[k].def;
+        if (k === "crop" && (imgState.cropRatio !== "free" || imgState.cropX !== 0 || imgState.cropY !== 0)) modified = true;
+        if (k === "alignment" && (imgState.rot90 !== 0 || imgState.flipH || imgState.flipV)) modified = true;
+        btn.classList.toggle("chip-modified", modified);
+      });
+    }
+
+    function computeBoxBlurRGBA(data, w, h, radius) {
+      const out = new Float32Array(w * h * 3);
+      const tmp = new Float32Array(w * h * 3);
+      const r = Math.max(1, radius);
+      const inv = 1 / (2 * r + 1);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let sr = 0, sg = 0, sb = 0;
+        for (let dx = -r; dx <= r; dx++) {
+          const i = (row + clamp(dx, 0, w - 1)) * 4;
+          sr += data[i]; sg += data[i + 1]; sb += data[i + 2];
+        }
+        for (let x = 0; x < w; x++) {
+          const oi = (row + x) * 3;
+          tmp[oi] = sr * inv; tmp[oi + 1] = sg * inv; tmp[oi + 2] = sb * inv;
+          const addI = (row + clamp(x + r + 1, 0, w - 1)) * 4;
+          const subI = (row + clamp(x - r, 0, w - 1)) * 4;
+          sr += data[addI] - data[subI];
+          sg += data[addI + 1] - data[subI + 1];
+          sb += data[addI + 2] - data[subI + 2];
+        }
+      }
+      for (let x = 0; x < w; x++) {
+        let sr = 0, sg = 0, sb = 0;
+        for (let dy = -r; dy <= r; dy++) {
+          const i = (clamp(dy, 0, h - 1) * w + x) * 3;
+          sr += tmp[i]; sg += tmp[i + 1]; sb += tmp[i + 2];
+        }
+        for (let y = 0; y < h; y++) {
+          const oi = (y * w + x) * 3;
+          out[oi] = sr * inv; out[oi + 1] = sg * inv; out[oi + 2] = sb * inv;
+          const addI = (clamp(y + r + 1, 0, h - 1) * w + x) * 3;
+          const subI = (clamp(y - r, 0, h - 1) * w + x) * 3;
+          sr += tmp[addI] - tmp[subI];
+          sg += tmp[addI + 1] - tmp[subI + 1];
+          sb += tmp[addI + 2] - tmp[subI + 2];
+        }
+      }
+      return out;
+    }
+
+    function applyPictureStylePixel(r, g, b, style, edgeVal, penRgb) {
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      const sat = (rr, gg, bb, f) => [
+        l + (rr - l) * f,
+        l + (gg - l) * f,
+        l + (bb - l) * f,
+      ];
+      const ctr = (rr, gg, bb, f) => [
+        (rr - 0.5) * f + 0.5,
+        (gg - 0.5) * f + 0.5,
+        (bb - 0.5) * f + 0.5,
+      ];
+
+      switch (style) {
+        case "primrose": {
+          const sr = r * 1.07 + 0.06, sg = g * 0.99 + 0.03, sb = b * 1.05 + 0.05;
+          return [mixVal(sr, 0.98, 0.08 * l), sg, mixVal(sb, 0.95, 0.06 * l)];
+        }
+        case "neon": {
+          let [nr, ng, nb] = ctr(r, g, b, 1.32);
+          [nr, ng, nb] = sat(nr, ng, nb, 1.55);
+          return [nr * 1.12 + (1 - l) * 0.08, ng * 0.96 + l * 0.06, nb * 1.24 + (1 - l) * 0.14];
+        }
+        case "cold_flash": {
+          let [cr, cg, cb] = ctr(r * 1.08, g * 1.10, b * 1.16, 1.18);
+          return [cr - 0.03, cg + 0.01, cb + 0.07];
+        }
+        case "warm_flash": {
+          let [wr, wg, wb] = ctr(r * 1.16, g * 1.08, b * 0.94, 1.15);
+          return [wr + 0.06, wg + 0.02, wb - 0.04];
+        }
+        case "fresh": {
+          let [fr, fg, fb] = sat(r * 1.02 + 0.02, g * 1.07 + 0.03, b * 1.05 + 0.02, 1.18);
+          return ctr(fr, fg, fb, 1.06);
+        }
+        case "vintage": {
+          const vr = r * 0.94 + g * 0.12 + 0.06;
+          const vg = r * 0.04 + g * 0.90 + b * 0.05 + 0.04;
+          const vb = b * 0.78 + 0.06;
+          return [vr * 0.92 + 0.05, vg * 0.92 + 0.04, vb * 0.90 + 0.03];
+        }
+        case "clear": {
+          let [cr, cg, cb] = ctr(r, g, b, 1.22);
+          return sat(cr, cg, cb, 1.12);
+        }
+        case "bold_bw": {
+          const bw = clamp((l - 0.48) * 1.65 + 0.50, 0, 1);
+          return [bw, bw, bw];
+        }
+        case "vivid": {
+          let [vr, vg, vb] = sat(r, g, b, 1.48);
+          return ctr(vr, vg, vb, 1.16);
+        }
+        case "shine": {
+          const hi = smoothstep(0.45, 1.0, l) * 0.22;
+          return [r * 1.08 + hi, g * 1.06 + hi * 0.95, b * 1.02 + hi * 0.8];
+        }
+        case "serenity": {
+          let [sr, sg, sb] = sat(r, g, b, 0.72);
+          return [sr * 0.95 + 0.03, sg * 1.00 + 0.04, sb * 1.08 + 0.06];
+        }
+        case "natural": {
+          let [nr, ng, nb] = ctr(r * 1.02, g * 1.01, b * 0.98, 1.05);
+          return sat(nr, ng, nb, 1.08);
+        }
+        case "food": {
+          let [fr, fg, fb] = sat(r * 1.10, g * 1.04, b * 0.91, 1.38);
+          return ctr(fr + 0.02, fg + 0.01, fb, 1.12);
+        }
+        case "cool":
+          return [r * 0.90, g * 1.00, b * 1.16 + 0.03];
+        case "warm":
+          return [r * 1.14 + 0.03, g * 1.03 + 0.01, b * 0.86];
+        case "vibrant": {
+          let [vr, vg, vb] = sat(r, g, b, 1.62);
+          return ctr(vr, vg, vb, 1.12);
+        }
+        case "faded": {
+          let [fr, fg, fb] = sat(r, g, b, 0.74);
+          return [fr * 0.84 + 0.11, fg * 0.84 + 0.11, fb * 0.84 + 0.12];
+        }
+        case "bw":
+          return [l, l, l];
+        case "monochrome": {
+          const m = clamp((l - 0.5) * 1.18 + 0.5, 0, 1);
+          return [m * 0.94, m * 0.97, m * 1.05];
+        }
+        case "golden": {
+          const hi = smoothstep(0.3, 1.0, l);
+          return [r * 1.18 + 0.07 * hi, g * 1.06 + 0.04 * hi, b * 0.74];
+        }
+        case "warm_cool": {
+          // Teal shadows + warm golden highlights
+          const hi = smoothstep(0.35, 0.85, l);
+          const lo = 1 - hi;
+          return [
+            r + hi * 0.14 - lo * 0.07,
+            g + hi * 0.05 + lo * 0.04,
+            b - hi * 0.12 + lo * 0.14,
+          ];
+        }
+        case "pink_teal": {
+          const hi = smoothstep(0.35, 0.88, l);
+          const lo = 1 - hi;
+          return [
+            r + hi * 0.18 - lo * 0.08,
+            g - hi * 0.04 + lo * 0.09,
+            b + hi * 0.10 + lo * 0.14,
+          ];
+        }
+        case "night_city": {
+          let [nr, ng, nb] = ctr(r, g, b, 1.35);
+          const hi = smoothstep(0.55, 1.0, l);
+          return [nr * 0.82 + hi * 0.24, ng * 0.88 + hi * 0.12, nb * 1.24 + (1 - hi) * 0.08];
+        }
+        case "pencil_sketch": {
+          // Graphite stroke on warm ivory drawing paper
+          const stroke = clamp(edgeVal * 2.8, 0, 1);
+          const shade = clamp(0.95 - (1 - l) * 0.42 - stroke * 0.72, 0.08, 0.98);
+          return [shade * 0.98, shade * 0.97, shade * 0.93];
+        }
+        case "pen_sketch": {
+          // Crisp ink pen lines in user-selected penRgb on clean paper
+          const ink = clamp(Math.pow(clamp(edgeVal * 3.1, 0, 1), 0.82) + smoothstep(0.32, 0.04, l) * 0.55, 0, 1);
+          const paperR = 0.97, paperG = 0.965, paperB = 0.945;
+          return [
+            mixVal(paperR, penRgb[0], ink),
+            mixVal(paperG, penRgb[1], ink),
+            mixVal(paperB, penRgb[2], ink),
+          ];
+        }
+        default:
+          return [r, g, b];
+      }
+    }
+
+    function renderImageStudio(maxDim, targetCanvas) {
+      const src = imgState.source;
+      if (!src) return;
+      const srcW = src.naturalWidth || src.width || 450;
+      const srcH = src.naturalHeight || src.height || 800;
+
+      // 1. Determine output aspect based on crop ratio + 90-degree rotation
+      const rotOdd = (Math.abs(imgState.rot90) % 180) === 90;
+      const baseW = rotOdd ? srcH : srcW;
+      const baseH = rotOdd ? srcW : srcH;
+      let aspect = baseW / Math.max(1, baseH);
+      if (!imgState.comparing && imgState.cropRatio !== "free") {
+        const parts = imgState.cropRatio.split(":").map(Number);
+        if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) aspect = parts[0] / parts[1];
+      }
+
+      let outW, outH;
+      if (aspect >= 1) {
+        outW = Math.min(maxDim, Math.max(240, Math.round(maxDim)));
+        outH = Math.max(160, Math.round(outW / aspect));
+      } else {
+        outH = Math.min(maxDim, Math.max(240, Math.round(maxDim)));
+        outW = Math.max(160, Math.round(outH * aspect));
+      }
+
+      targetCanvas.width = outW;
+      targetCanvas.height = outH;
+      const ctx = targetCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#06050c";
+      ctx.fillRect(0, 0, outW, outH);
+
+      // 2. Apply Crop, Pan, Alignment (rotation + 90deg + flip)
+      ctx.save();
+      ctx.translate(outW * 0.5, outH * 0.5);
+      if (!imgState.comparing) {
+        const zoom = imgState.adj.crop / 100;
+        const rad = ((imgState.rot90 + imgState.adj.alignment) * Math.PI) / 180;
+        const panX = (imgState.cropX / 100) * outW * 0.45;
+        const panY = (imgState.cropY / 100) * outH * 0.45;
+        ctx.translate(-panX, -panY);
+        ctx.rotate(rad);
+        ctx.scale(imgState.flipH ? -zoom : zoom, imgState.flipV ? -zoom : zoom);
+      }
+
+      // Cover-fit image into output frame
+      const fitScale = Math.max(outW / baseW, outH / baseH);
+      const drawW = srcW * fitScale;
+      const drawH = srcH * fitScale;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      ctx.restore();
+
+      if (imgState.comparing) {
+        imgHudMeta.textContent = "IMAGE STUDIO · COMPARING ORIGINAL";
+        return;
+      }
+
+      // 3. Pixel-level Adjustments + Picture Style
+      const id = ctx.getImageData(0, 0, outW, outH);
+      const d = id.data;
+      const a = imgState.adj;
+      const needBlurSmall = a.sharpness > 0 || a.noiseReduction > 0 || imgState.style === "pencil_sketch" || imgState.style === "pen_sketch";
+      const needBlurWide = a.definition > 0;
+      const blur1 = needBlurSmall ? computeBoxBlurRGBA(d, outW, outH, 1) : null;
+      const blurWide = needBlurWide ? computeBoxBlurRGBA(d, outW, outH, 4) : null;
+
+      const expMul = Math.pow(2, a.exposure / 55);
+      const brill = a.brilliance / 100;
+      const hiAdj = a.highlights / 100;
+      const shAdj = a.shadows / 100;
+      const ctrMul = 1 + a.contrast / 100;
+      const brightAdd = a.brightness / 220;
+      const blackPt = a.blackPoint / 220;
+      const satMul = 1 + a.saturation / 100;
+      const vibAmt = a.vibrance / 100;
+      const tempAmt = a.temperature / 260;
+      const toneAmt = a.tone / 260;
+      const sharpAmt = a.sharpness / 42;
+      const defAmt = a.definition / 65;
+      const nrAmt = a.noiseReduction / 100;
+      const vigAmt = a.vignette / 100;
+      const styleBlend = imgState.style === "none" ? 0 : imgState.styleIntensity / 100;
+      const penRgbArr = hexToRgb(imgState.penColor) || [16, 42, 114];
+      const penRgb = [penRgbArr[0] / 255, penRgbArr[1] / 255, penRgbArr[2] / 255];
+
+      const cx = outW * 0.5, cy = outH * 0.5;
+      const invMaxR = 1 / Math.hypot(cx, cy);
+
+      for (let y = 0; y < outH; y++) {
+        const dy = y - cy;
+        for (let x = 0; x < outW; x++) {
+          const p = y * outW + x;
+          const i4 = p * 4;
+          const i3 = p * 3;
+          let r = d[i4] / 255;
+          let g = d[i4 + 1] / 255;
+          let b = d[i4 + 2] / 255;
+
+          // Noise reduction (edge-aware blend with 3x3 average)
+          if (nrAmt > 0 && blur1) {
+            const br = blur1[i3] / 255, bg = blur1[i3 + 1] / 255, bb = blur1[i3 + 2] / 255;
+            const diff = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+            const wNr = nrAmt * Math.exp(-diff * 6.5);
+            r = mixVal(r, br, wNr);
+            g = mixVal(g, bg, wNr);
+            b = mixVal(b, bb, wNr);
+          }
+
+          // Sharpness (unsharp mask)
+          if (sharpAmt > 0 && blur1) {
+            r += (r - blur1[i3] / 255) * sharpAmt;
+            g += (g - blur1[i3 + 1] / 255) * sharpAmt;
+            b += (b - blur1[i3 + 2] / 255) * sharpAmt;
+          }
+
+          // Definition (wider local clarity)
+          if (defAmt > 0 && blurWide) {
+            r += (r - blurWide[i3] / 255) * defAmt;
+            g += (g - blurWide[i3 + 1] / 255) * defAmt;
+            b += (b - blurWide[i3 + 2] / 255) * defAmt;
+          }
+
+          // Exposure & Brightness
+          r = r * expMul + brightAdd;
+          g = g * expMul + brightAdd;
+          b = b * expMul + brightAdd;
+
+          // Brilliance, Highlights & Shadows
+          const l0 = clamp(0.299 * r + 0.587 * g + 0.114 * b, 0, 1);
+          if (brill !== 0) {
+            const lift = brill * (0.28 * (1 - l0) * (1 - l0) - 0.12 * l0 * l0);
+            r += lift; g += lift; b += lift;
+          }
+          if (hiAdj !== 0) {
+            const hw = smoothstep(0.42, 1.0, l0) * hiAdj * 0.42;
+            r += hw; g += hw; b += hw;
+          }
+          if (shAdj !== 0) {
+            const sw = smoothstep(0.58, 0.0, l0) * shAdj * 0.42;
+            r += sw; g += sw; b += sw;
+          }
+
+          // Black Point & Contrast
+          if (blackPt !== 0) {
+            r = (r - blackPt) / Math.max(0.15, 1 - blackPt);
+            g = (g - blackPt) / Math.max(0.15, 1 - blackPt);
+            b = (b - blackPt) / Math.max(0.15, 1 - blackPt);
+          }
+          if (ctrMul !== 1) {
+            r = (r - 0.5) * ctrMul + 0.5;
+            g = (g - 0.5) * ctrMul + 0.5;
+            b = (b - 0.5) * ctrMul + 0.5;
+          }
+
+          // Colour Temperature & Tone (tint)
+          r += tempAmt + toneAmt * 0.45;
+          g -= toneAmt * 0.55;
+          b -= tempAmt - toneAmt * 0.45;
+
+          // Saturation & Vibrance
+          const l1 = 0.299 * r + 0.587 * g + 0.114 * b;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          const curSat = mx > 1e-5 ? (mx - mn) / mx : 0;
+          const effSat = Math.max(0, satMul + vibAmt * (1 - curSat));
+          r = l1 + (r - l1) * effSat;
+          g = l1 + (g - l1) * effSat;
+          b = l1 + (b - l1) * effSat;
+
+          r = clamp(r, 0, 1);
+          g = clamp(g, 0, 1);
+          b = clamp(b, 0, 1);
+
+          // Picture Style (blended by Style Intensity)
+          if (styleBlend > 0.001) {
+            let edgeVal = 0;
+            if ((imgState.style === "pencil_sketch" || imgState.style === "pen_sketch") && blur1) {
+              const bl = (blur1[i3] * 0.299 + blur1[i3 + 1] * 0.587 + blur1[i3 + 2] * 0.114) / 255;
+              const cl = 0.299 * r + 0.587 * g + 0.114 * b;
+              edgeVal = Math.abs(cl - bl);
+            }
+            const [sr, sg, sb] = applyPictureStylePixel(r, g, b, imgState.style, edgeVal, penRgb);
+            r = clamp(mixVal(r, sr, styleBlend), 0, 1);
+            g = clamp(mixVal(g, sg, styleBlend), 0, 1);
+            b = clamp(mixVal(b, sb, styleBlend), 0, 1);
+          }
+
+          // Vignette
+          if (vigAmt !== 0) {
+            const dist = Math.hypot(x - cx, dy) * invMaxR;
+            const vig = Math.pow(clamp((dist - 0.35) / 0.72, 0, 1), 2) * vigAmt * 0.85;
+            if (vig > 0) {
+              const keep = clamp(1 - vig, 0, 1);
+              r *= keep; g *= keep; b *= keep;
+            } else {
+              const lift = -vig * 0.65;
+              r = clamp(r + lift, 0, 1);
+              g = clamp(g + lift, 0, 1);
+              b = clamp(b + lift, 0, 1);
+            }
+          }
+
+          d[i4] = Math.round(r * 255);
+          d[i4 + 1] = Math.round(g * 255);
+          d[i4 + 2] = Math.round(b * 255);
+          d[i4 + 3] = 255;
+        }
+      }
+
+      // 4. Optional Pixelate or Hi-Res ASCII pass (exact same aesthetic as Cards Studio)
+      if (imgState.renderMode === "pixel") {
+        const pxSize = clamp(Math.round(imgState.pixelSize * (outH / 540)), 4, 34);
+        const pCols = Math.max(16, Math.floor(outW / pxSize));
+        const pRows = Math.max(12, Math.floor(outH / pxSize));
+        const cellW = outW / pCols, cellH = outH / pRows;
+        const levels = 14.0;
+        ctx.fillStyle = "#030205";
+        ctx.fillRect(0, 0, outW, outH);
+        for (let py = 0; py < pRows; py++) {
+          const sy = clamp(Math.floor((py + 0.5) * outH / pRows), 0, outH - 1);
+          for (let px = 0; px < pCols; px++) {
+            const sx = clamp(Math.floor((px + 0.5) * outW / pCols), 0, outW - 1);
+            const si = (sy * outW + sx) * 4;
+            const er = d[si] / 255, eg = d[si + 1] / 255, eb = d[si + 2] / 255;
+            const luma = er * 0.30 + eg * 0.59 + eb * 0.11;
+            const bayer = (BAYER4[py & 3][px & 3] - 0.5) / levels;
+            const qr = clamp(Math.round((clamp(luma + (er - luma) * 1.12, 0, 1) + bayer) * levels) / levels, 0, 1);
+            const qg = clamp(Math.round((clamp(luma + (eg - luma) * 1.12, 0, 1) + bayer) * levels) / levels, 0, 1);
+            const qb = clamp(Math.round((clamp(luma + (eb - luma) * 1.12, 0, 1) + bayer) * levels) / levels, 0, 1);
+            ctx.fillStyle = `rgb(${Math.round(qr * 255)},${Math.round(qg * 255)},${Math.round(qb * 255)})`;
+            const x0 = Math.floor(px * cellW), y0 = Math.floor(py * cellH);
+            const w0 = Math.max(1, Math.floor((px + 1) * cellW) - x0 - 1);
+            const h0 = Math.max(1, Math.floor((py + 1) * cellH) - y0 - 1);
+            ctx.fillRect(x0, y0, w0, h0);
+          }
+        }
+      } else if (imgState.renderMode === "ascii") {
+        // Render crisp micro-ASCII using the same glyph atlas as Cards Studio
+        const word = imgState.asciiWord || "portraitlightglow";
+        const blankIdx = glyphMap.get(" ") ?? 0;
+        const wordCodes = word.split("").map(c => glyphMap.get(c) ?? blankIdx);
+        const aBlend = imgState.asciiIntensity / 100;
+        const outId = ctx.createImageData(outW, outH);
+        const op = outId.data;
+        const cols = Math.floor(outW / CELL_W);
+        const rows = Math.floor(outH / CELL_H);
+
+        for (let i = 0; i < outW * outH; i++) {
+          op[i * 4] = 3; op[i * 4 + 1] = 2; op[i * 4 + 2] = 5; op[i * 4 + 3] = 255;
+        }
+
+        for (let row = 0; row < rows; row++) {
+          const y0 = row * CELL_H;
+          for (let col = 0; col < cols; col++) {
+            const x0 = col * CELL_W;
+            let mr = 0, mg = 0, mb = 0;
+            for (let gy = 0; gy < CELL_H; gy++) {
+              const rOff = (y0 + gy) * outW + x0;
+              for (let gx = 0; gx < CELL_W; gx++) {
+                const si = (rOff + gx) * 4;
+                mr += d[si]; mg += d[si + 1]; mb += d[si + 2];
+              }
+            }
+            const invCell = 1 / (CELL_W * CELL_H * 255);
+            mr *= invCell; mg *= invCell; mb *= invCell;
+            const [fr, fg, fb] = exposeTone(mr, mg, mb);
+            const br = fr * 0.42, bg = fg * 0.42, bb = fb * 0.42;
+            const glyph = glyphAtlas[wordCodes[(col + 5 * row) % wordCodes.length]];
+            for (let gy = 0; gy < CELL_H; gy++) {
+              const outRow = (y0 + gy) * outW + x0;
+              const gRow = gy * CELL_W;
+              for (let gx = 0; gx < CELL_W; gx++) {
+                const ink = glyph[gRow + gx];
+                const oi = (outRow + gx) * 4;
+                const ar = (fr * ink + br * (1 - ink)) * 255;
+                const ag = (fg * ink + bg * (1 - ink)) * 255;
+                const ab = (fb * ink + bb * (1 - ink)) * 255;
+                op[oi] = Math.min(255, Math.round(mixVal(d[oi], ar, aBlend)));
+                op[oi + 1] = Math.min(255, Math.round(mixVal(d[oi + 1], ag, aBlend)));
+                op[oi + 2] = Math.min(255, Math.round(mixVal(d[oi + 2], ab, aBlend)));
+              }
+            }
+          }
+        }
+        ctx.putImageData(outId, 0, 0);
+      } else {
+        ctx.putImageData(id, 0, 0);
+      }
+
+      const modeTag = imgState.renderMode === "pixel"
+        ? `PIXELATE (${imgState.pixelSize}px)`
+        : imgState.renderMode === "ascii"
+          ? "HI-RES ASCII"
+          : "NORMAL";
+      imgHudMeta.textContent = `IMAGE STUDIO · ${modeTag} · STYLE: ${(STYLE_LABELS[imgState.style] || "NONE").toUpperCase()}`;
+    }
+
+    // Images Studio Upload
+    function handleImgStudioFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("Please select a valid image file (JPG, PNG, WebP).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          imgState.source = img;
+          imgState.fileName = file.name.replace(/\.[^.]+$/, "") || "pixelate-image";
+          imgFileNameLabel.textContent = file.name;
+          imgThumbImg.src = reader.result;
+          imgThumbImg.classList.remove("hidden");
+          imgThumbIcon.classList.add("hidden");
+          btnImgResetDemo.classList.remove("hidden");
+          scheduleImageRender();
+          showToast("Photo loaded into Image Studio!");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    imgDropZone.addEventListener("click", () => imgFileInput.click());
+    imgFileInput.addEventListener("change", () => {
+      if (imgFileInput.files && imgFileInput.files[0]) handleImgStudioFile(imgFileInput.files[0]);
+    });
+    imgDropZone.addEventListener("dragover", (e) => { e.preventDefault(); imgDropZone.classList.add("border-amber-300"); });
+    imgDropZone.addEventListener("dragleave", () => imgDropZone.classList.remove("border-amber-300"));
+    imgDropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      imgDropZone.classList.remove("border-amber-300");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImgStudioFile(e.dataTransfer.files[0]);
+    });
+    btnImgResetDemo.addEventListener("click", () => {
+      imgState.source = demoCanvas;
+      imgState.fileName = "pixelate-image";
+      imgFileNameLabel.textContent = "Upload or Drop Photo";
+      imgThumbImg.classList.add("hidden");
+      imgThumbIcon.classList.remove("hidden");
+      btnImgResetDemo.classList.add("hidden");
+      imgFileInput.value = "";
+      scheduleImageRender();
+      showToast("Reset to demo flower");
+    });
+
+    // Images Studio Tabs
+    function setImgStudioTab(tab) {
+      const act = "py-2 px-1 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow";
+      const idl = "py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white";
+      imgTabAdjust.className = tab === "adjust" ? act : idl;
+      imgTabStyle.className = tab === "style" ? act : idl;
+      imgTabRender.className = tab === "render" ? act : idl;
+      imgPanelAdjust.classList.toggle("hidden", tab !== "adjust");
+      imgPanelStyle.classList.toggle("hidden", tab !== "style");
+      imgPanelRender.classList.toggle("hidden", tab !== "render");
+    }
+    imgTabAdjust.addEventListener("click", () => setImgStudioTab("adjust"));
+    imgTabStyle.addEventListener("click", () => setImgStudioTab("style"));
+    imgTabRender.addEventListener("click", () => setImgStudioTab("render"));
+
+    // Picture Adjustment Control Bar & Chips
+    document.querySelectorAll(".img-adj-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        imgState.activeAdj = btn.dataset.adj;
+        syncAdjControlBar();
+      });
+    });
+
+    imgAdjBar.addEventListener("input", () => {
+      const key = imgState.activeAdj;
+      const val = parseFloat(imgAdjBar.value);
+      imgState.adj[key] = val;
+      imgActiveAdjVal.textContent = `${val}${ADJ_META[key].unit}`;
+      syncAdjControlBar();
+      scheduleImageRender();
+    });
+
+    btnImgResetSingleAdj.addEventListener("click", () => {
+      const key = imgState.activeAdj;
+      imgState.adj[key] = ADJ_META[key].def;
+      if (key === "crop") {
+        imgState.cropRatio = "free";
+        imgState.cropX = 0;
+        imgState.cropY = 0;
+        imgCropXBar.value = "0";
+        imgCropYBar.value = "0";
+        imgCropXVal.textContent = "0%";
+        imgCropYVal.textContent = "0%";
+        document.querySelectorAll(".crop-ratio-btn").forEach(b => b.classList.toggle("chip-active", b.dataset.cropRatio === "free"));
+      } else if (key === "alignment") {
+        imgState.rot90 = 0;
+        imgState.flipH = false;
+        imgState.flipV = false;
+      }
+      syncAdjControlBar();
+      scheduleImageRender();
+    });
+
+    document.querySelectorAll(".crop-ratio-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        imgState.cropRatio = btn.dataset.cropRatio;
+        document.querySelectorAll(".crop-ratio-btn").forEach(b => b.classList.toggle("chip-active", b === btn));
+        syncAdjControlBar();
+        scheduleImageRender();
+      });
+    });
+    imgCropXBar.addEventListener("input", () => {
+      imgState.cropX = Number(imgCropXBar.value);
+      imgCropXVal.textContent = `${imgState.cropX}%`;
+      syncAdjControlBar();
+      scheduleImageRender();
+    });
+    imgCropYBar.addEventListener("input", () => {
+      imgState.cropY = Number(imgCropYBar.value);
+      imgCropYVal.textContent = `${imgState.cropY}%`;
+      syncAdjControlBar();
+      scheduleImageRender();
+    });
+    btnImgRotLeft.addEventListener("click", () => { imgState.rot90 = (imgState.rot90 - 90 + 360) % 360; syncAdjControlBar(); scheduleImageRender(); });
+    btnImgRotRight.addEventListener("click", () => { imgState.rot90 = (imgState.rot90 + 90) % 360; syncAdjControlBar(); scheduleImageRender(); });
+    btnImgFlipH.addEventListener("click", () => { imgState.flipH = !imgState.flipH; syncAdjControlBar(); scheduleImageRender(); });
+    btnImgFlipV.addEventListener("click", () => { imgState.flipV = !imgState.flipV; syncAdjControlBar(); scheduleImageRender(); });
+
+    // Picture Style Controls + Pen Sketch Colour
+    document.querySelectorAll(".img-style-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        imgState.style = btn.dataset.style;
+        document.querySelectorAll(".img-style-btn").forEach(b => b.classList.toggle("chip-active", b === btn));
+        imgPenColorWrap.classList.toggle("hidden", imgState.style !== "pen_sketch");
+        scheduleImageRender();
+      });
+    });
+    imgStyleIntensityBar.addEventListener("input", () => {
+      imgState.styleIntensity = Number(imgStyleIntensityBar.value);
+      imgStyleIntensityVal.textContent = `${imgState.styleIntensity}%`;
+      scheduleImageRender();
+    });
+    function setPenColor(hex) {
+      imgState.penColor = hex;
+      imgPenColorPicker.value = hex;
+      imgPenColorHex.textContent = hex.toLowerCase();
+      scheduleImageRender();
+    }
+    imgPenColorPicker.addEventListener("input", () => setPenColor(imgPenColorPicker.value));
+    document.querySelectorAll(".pen-col-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setPenColor(btn.dataset.pencol));
+    });
+
+    // Images Studio Pixelate & ASCII Mode
+    function setImgRenderMode(mode) {
+      imgState.renderMode = mode;
+      const act = "py-2 px-1 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow";
+      const idl = "py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white";
+      btnImgModeNormal.className = mode === "normal" ? act : idl;
+      btnImgModePixel.className = mode === "pixel" ? act : idl;
+      btnImgModeAscii.className = mode === "ascii" ? act : idl;
+      imgPixelControlWrap.classList.toggle("hidden", mode !== "pixel");
+      imgAsciiControlWrap.classList.toggle("hidden", mode !== "ascii");
+      scheduleImageRender();
+    }
+    btnImgModeNormal.addEventListener("click", () => setImgRenderMode("normal"));
+    btnImgModePixel.addEventListener("click", () => setImgRenderMode("pixel"));
+    btnImgModeAscii.addEventListener("click", () => setImgRenderMode("ascii"));
+
+    imgPixelSizeBar.addEventListener("input", () => {
+      imgState.pixelSize = Number(imgPixelSizeBar.value);
+      imgPixelSizeVal.textContent = `${imgState.pixelSize} px`;
+      scheduleImageRender();
+    });
+    imgAsciiIntensityBar.addEventListener("input", () => {
+      imgState.asciiIntensity = Number(imgAsciiIntensityBar.value);
+      imgAsciiIntensityVal.textContent = `${imgState.asciiIntensity}%`;
+      scheduleImageRender();
+    });
+    imgAsciiWordInput.addEventListener("input", () => {
+      const cleaned = imgAsciiWordInput.value.replace(/\s+/g, "");
+      const nextWord = cleaned.length > 0 ? cleaned : "portraitlightglow";
+      imgState.asciiWord = nextWord;
+      asciiGrid.portrait = nextWord;
+      buildGlyphAtlas();
+      scheduleImageRender();
+    });
+
+    // Hold to Compare Original
+    const startCompare = () => { imgState.comparing = true; imgCompareBadge.classList.remove("hidden"); scheduleImageRender(); };
+    const endCompare = () => { if (!imgState.comparing) return; imgState.comparing = false; imgCompareBadge.classList.add("hidden"); scheduleImageRender(); };
+    btnImgCompare.addEventListener("mousedown", startCompare);
+    btnImgCompare.addEventListener("touchstart", (e) => { e.preventDefault(); startCompare(); }, { passive: false });
+    window.addEventListener("mouseup", endCompare);
+    window.addEventListener("touchend", endCompare);
+
+    // Reset All Adjustments in Image Studio
+    btnImgResetAllTop.addEventListener("click", () => {
+      imgState.adj = createDefaultImgAdj();
+      imgState.cropRatio = "free";
+      imgState.cropX = 0;
+      imgState.cropY = 0;
+      imgState.rot90 = 0;
+      imgState.flipH = false;
+      imgState.flipV = false;
+      imgState.style = "none";
+      imgState.styleIntensity = 85;
+      imgState.renderMode = "normal";
+      imgCropXBar.value = "0";
+      imgCropYBar.value = "0";
+      imgCropXVal.textContent = "0%";
+      imgCropYVal.textContent = "0%";
+      imgStyleIntensityBar.value = "85";
+      imgStyleIntensityVal.textContent = "85%";
+      imgPenColorWrap.classList.add("hidden");
+      document.querySelectorAll(".crop-ratio-btn").forEach(b => b.classList.toggle("chip-active", b.dataset.cropRatio === "free"));
+      document.querySelectorAll(".img-style-btn").forEach(b => b.classList.toggle("chip-active", b.dataset.style === "none"));
+      setImgRenderMode("normal");
+      syncAdjControlBar();
+      scheduleImageRender();
+      showToast("All image adjustments reset");
+    });
+
+    // High-Res Export (JPG / PNG)
+    function exportEditedImage(fmt) {
+      try {
+        const expCanvas = document.createElement("canvas");
+        renderImageStudio(1440, expCanvas);
+        const mime = fmt === "png" ? "image/png" : "image/jpeg";
+        const dataUrl = expCanvas.toDataURL(mime, 0.94);
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `${imgState.fileName}_pixelate_edit.${fmt}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        addPastCreation(fmt.toUpperCase(), fmt, expCanvas, imgState.fileName, STYLE_LABELS[imgState.style] || "Image Edit");
+        showToast(`Edited image downloaded as ${fmt.toUpperCase()}!`);
+      } catch {
+        showToast("Could not export edited image.");
+      }
+    }
+    btnImgDownloadJpg.addEventListener("click", () => exportEditedImage("jpg"));
+    btnImgDownloadPng.addEventListener("click", () => exportEditedImage("png"));
+
+    // =========================================================================
     // INITIALIZE APPLICATION
     // =========================================================================
     buildGlyphAtlas();
@@ -3937,7 +5319,15 @@
     setSpins(1);
     updateRepeatUI();
     updatePastBadge();
-    updateUserUI(getSession());
+    syncAdjControlBar();
+    const initialSession = getSession();
+    updateUserUI(initialSession);
+    if (initialSession && initialSession.name) {
+      // Returning logged-in user: burst the Pixelate icon into pixels and rearrange into "Greetings [name]"
+      setTimeout(() => {
+        if (!entered && coverActive) startCoverPixelBurst(initialSession.name);
+      }, 650);
+    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => rebuildCardTextures());
     }
