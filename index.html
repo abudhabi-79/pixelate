@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pixelate — 3D ASCII &amp; Pixel Art Card Video Studio</title>
+  <meta name="description" content="Create luxury 3D flipping ASCII art and aesthetic pixelated portrait card videos in your browser. Free, instant, and private." />
+  <meta property="og:title" content="Pixelate — 3D ASCII &amp; Pixel Art Card Video Studio" />
+  <meta property="og:description" content="Transform any photo into a glowing 3D micro-ASCII or retro pixelated luxury card video with custom UNO-style text and silk fumes." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z'/%3E%3Cpath fill='%23FFF2A6' d='M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z'/%3E%3Cpath fill='%23F7D917' d='M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23F2791D' d='M1 7h1v1H1zM3 7h1v1H3zM5 7h1v1H5zM2 8h1v1H2zM1 9h1v1H1zM2 10h1v1H2z'/%3E%3Cpath fill='%23E84E1B' d='M1 10h1v1H1z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Grenze+Gotisch:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Pirata+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #030205;
+      --accent: #307ae4;
+      --accent-gold: #f2ce80;
+      --accent-glow: rgba(48, 122, 228, 0.36);
+      --accent-soft: rgba(48, 122, 228, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #f3f2f8;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 15%, var(--accent-soft), transparent 46%),
+        radial-gradient(circle at 82% 82%, var(--accent-soft), transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(14, 12, 26, 0.55), #030205 82%);
+      transition: background 0.45s ease;
+    }
+
+    .glass-panel {
+      background: rgba(11, 10, 18, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-pill {
+      background: rgba(16, 15, 26, 0.80);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .btn-glow {
+      background: linear-gradient(135deg, var(--accent-gold), #fff3cf 55%, var(--accent) 165%);
+      color: #08070d;
+      box-shadow: 0 8px 30px var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-glow:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 38px var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+    .btn-glow:active:not(:disabled) {
+      transform: translateY(0px) scale(0.99);
+    }
+    .btn-glow:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+    }
+
+    #stageWrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.8), 0 0 65px -15px var(--accent-soft);
+      background: #030205;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-width: 1080px;
+    }
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 60;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .gothic-brand {
+      font-family: 'Grenze Gotisch', 'Pirata One', Georgia, serif;
+      font-weight: 800;
+      background: linear-gradient(180deg, #fff8dc 0%, #f7d917 48%, #f2791d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(247, 217, 23, 0.35));
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.04); }
+    }
+    .cover-icon-float {
+      animation: floatIcon 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 26px rgba(247, 217, 23, 0.45)) drop-shadow(0 0 54px rgba(48, 122, 228, 0.35));
+    }
+
+    #coverPage {
+      transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.85s ease, filter 0.85s ease;
+    }
+    #coverPage.whirling {
+      transform: scale(1.75) rotate(220deg);
+      opacity: 0;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    #mainApp {
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease, filter 0.85s ease;
+    }
+    #mainApp.pre-enter {
+      opacity: 0;
+      transform: scale(0.92);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white/20">
+  <div class="ambient-bg"></div>
+
+  <!-- FULL-SCREEN LUXURY COVER PAGE -->
+  <div id="coverPage" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040308] overflow-hidden p-6">
+    <canvas id="coverCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="relative z-10 flex flex-col items-center text-center max-w-md">
+      <div class="cover-icon-float mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" shape-rendering="crispEdges" class="w-24 h-36 sm:w-28 sm:h-40">
+          <path fill="#000000" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z"/>
+          <path fill="#FFF2A6" d="M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z"/>
+          <path fill="#F7D917" d="M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z"/>
+          <path fill="#F2791D" d="M1 7h1v1H1zM3 7h1v1H3zM5 7h1v1H5zM2 8h1v1H2zM1 9h1v1H1zM2 10h1v1H2z"/>
+          <path fill="#E84E1B" d="M1 10h1v1H1z"/>
+        </svg>
+      </div>
+      <h1 class="gothic-brand text-6xl sm:text-7xl leading-none mb-3 select-none">pixelate</h1>
+      <p class="text-xs sm:text-sm tracking-[0.22em] uppercase text-zinc-400 mb-9">Luxury 3D ASCII &amp; Pixel Card Studio</p>
+      <button id="btnEnterStudio" type="button" class="btn-glow px-9 py-4 rounded-2xl font-extrabold text-base tracking-wide flex items-center gap-2.5 cursor-pointer">
+        <span>Let's create</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      </button>
+    </div>
+    <p class="absolute bottom-6 text-[11px] text-zinc-500 tracking-wide">Made and Developed by Abhyuday Sharma (Pixelate)</p>
+  </div>
+
+  <!-- WHIRL & SWISH TRANSITION OVERLAY CANVAS -->
+  <canvas id="whirlCanvas" class="fixed inset-0 z-[55] w-full h-full pointer-events-none hidden"></canvas>
+
+  <!-- AUTH MODAL (SEPARATE SIGN UP / LOG IN BEFORE CREATING) -->
+  <div id="authModal" class="fixed inset-0 z-[52] hidden flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 sm:p-7 relative border border-white/15">
+      <button id="btnCloseAuth" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 text-zinc-300 flex items-center justify-center transition" aria-label="Close">&times;</button>
+
+      <div class="text-center mb-5">
+        <h2 class="gothic-brand text-4xl leading-none mb-1.5">pixelate</h2>
+        <p class="text-xs text-zinc-400">Sign up or log in to enter the card studio</p>
+      </div>
+
+      <!-- Separate Sign Up / Log In Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10 mb-5">
+        <button id="tabSignUp" type="button" class="py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow">Sign Up</button>
+        <button id="tabLogIn" type="button" class="py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white">Log In</button>
+      </div>
+
+      <p id="authError" class="hidden mb-3 rounded-xl bg-red-500/15 border border-red-500/30 px-3 py-2 text-xs text-red-200"></p>
+
+      <!-- Sign Up Form -->
+      <form id="signUpForm" class="space-y-3">
+        <div>
+          <label for="suName" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Full Name</label>
+          <input id="suName" type="text" required placeholder="Your name" class="w-full rounded-xl bg-white/[0.06] border border-white/12 focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+        </div>
+        <div>
+          <label for="suContact" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Email or Mobile Number</label>
+          <input id="suContact" type="text" required placeholder="you@example.com or 9876543210" class="w-full rounded-xl bg-white/[0.06] border border-white/12 focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+        </div>
+        <div>
+          <label for="suPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Password</label>
+          <input id="suPassword" type="password" required minlength="4" placeholder="Create a password" class="w-full rounded-xl bg-white/[0.06] border border-white/12 focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+        </div>
+        <button type="submit" class="btn-glow w-full py-3 rounded-xl font-extrabold text-sm tracking-wide mt-1">Create Account &amp; Enter</button>
+      </form>
+
+      <!-- Log In Form -->
+      <form id="logInForm" class="hidden space-y-3">
+        <div>
+          <label for="liContact" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Email or Mobile Number</label>
+          <input id="liContact" type="text" required placeholder="you@example.com or 9876543210" class="w-full rounded-xl bg-white/[0.06] border border-white/12 focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+        </div>
+        <div>
+          <label for="liPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Password</label>
+          <input id="liPassword" type="password" required placeholder="Enter your password" class="w-full rounded-xl bg-white/[0.06] border border-white/12 focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+        </div>
+        <button type="submit" class="btn-glow w-full py-3 rounded-xl font-extrabold text-sm tracking-wide mt-1">Log In &amp; Enter</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="mainApp" class="pre-enter relative z-10 min-h-screen flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden">
+
+    <!-- STAGE (Top on mobile, Right on desktop) -->
+    <main class="order-1 lg:order-2 flex-1 flex flex-col items-center justify-center p-3 sm:p-5 lg:p-7 relative">
+      <!-- Header -->
+      <div class="w-full max-w-[1080px] flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" shape-rendering="crispEdges" class="w-7 h-10 shrink-0 drop-shadow-[0_0_10px_rgba(247,217,23,0.45)]">
+            <path fill="#000000" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z"/>
+            <path fill="#FFF2A6" d="M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z"/>
+            <path fill="#F7D917" d="M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z"/>
+            <path fill="#F2791D" d="M1 7h1v1H1zM3 7h1v1H3zM5 7h1v1H5zM2 8h1v1H2zM1 9h1v1H1zM2 10h1v1H2z"/>
+            <path fill="#E84E1B" d="M1 10h1v1H1z"/>
+          </svg>
+          <div>
+            <h1 class="gothic-brand text-2xl sm:text-3xl leading-none">pixelate</h1>
+            <p class="text-[11px] text-zinc-400 leading-tight hidden sm:block">3D Micro-ASCII &amp; Aesthetic Pixel Card Studio</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="userBadge" class="hidden glass-pill px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-amber-200 max-w-[130px] truncate"></span>
+          <button id="btnLogout" type="button" class="hidden glass-pill hover:bg-white/10 text-[11px] font-medium text-zinc-300 px-2.5 py-1.5 rounded-xl transition">Log Out</button>
+          <button id="btnPause" type="button" class="glass-pill hover:bg-white/10 text-xs font-medium text-zinc-200 px-3 py-1.5 rounded-xl transition">
+            Pause
+          </button>
+          <button id="btnReplay" type="button" class="glass-pill hover:bg-white/10 text-xs font-medium text-zinc-200 px-3 py-1.5 rounded-xl transition">
+            Replay
+          </button>
+          <button id="btnFlip" type="button" class="glass-pill hover:bg-white/10 text-xs font-medium text-zinc-200 px-3 py-1.5 rounded-xl transition">
+            Flip Card
+          </button>
+        </div>
+      </div>
+
+      <!-- 16:9 Live Canvas Stage -->
+      <div class="w-full flex-1 flex items-center justify-center min-h-[220px]">
+        <div id="stageWrap">
+          <canvas id="mainCanvas"></canvas>
+
+          <!-- Recording Badge -->
+          <div id="recBadge" class="hidden absolute top-3 left-3 glass-pill px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span id="recBadgeText">REC 0%</span>
+          </div>
+
+          <!-- Tap Hint -->
+          <div class="absolute top-3 right-3 glass-pill px-2.5 py-1 rounded-full text-[11px] text-zinc-300 pointer-events-none hidden sm:flex items-center gap-1.5">
+            <span>Tap card to flip</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD Bar -->
+      <div class="w-full max-w-[1080px] flex flex-wrap items-center justify-between gap-2 mt-3">
+        <div id="hudMeta" class="text-[11px] font-mono text-zinc-300 glass-pill px-3 py-1.5 rounded-xl">
+          SAPPHIRE ROYALE &middot; HI-RES ASCII &middot; card back
+        </div>
+        <div class="text-[11px] font-mono text-zinc-500 hidden md:block">
+          [P] pixel/ASCII &nbsp; [H] original HD &nbsp; [-/+] pixel size &nbsp; [C] flip &nbsp; [1-6] theme &nbsp; [R] replay &nbsp; [Space] pause
+        </div>
+      </div>
+    </main>
+
+    <!-- CONTROLS SIDEBAR (Bottom on mobile, Left on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[385px] xl:w-[405px] lg:h-screen lg:overflow-y-auto custom-scroll p-3.5 sm:p-5 lg:p-6 lg:border-r lg:border-white/10 glass-panel flex flex-col gap-4">
+
+      <div id="userGreeting" class="hidden rounded-2xl bg-white/[0.05] border border-white/10 px-3.5 py-2.5 text-sm font-semibold text-amber-200 tracking-wide"></div>
+
+      <!-- 1. Picture Upload & Photo Tone -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-zinc-300">1. Picture</label>
+          <button id="btnResetDemo" type="button" class="text-[11px] text-zinc-400 hover:text-white transition hidden">Reset to Demo</button>
+        </div>
+        <div id="dropZone" class="relative rounded-2xl border border-dashed border-white/20 hover:border-white/40 bg-white/[0.03] hover:bg-white/[0.06] transition p-3.5 cursor-pointer group flex items-center gap-3">
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+          <div id="thumbWrap" class="w-11 h-14 rounded-lg bg-white/10 border border-white/15 overflow-hidden shrink-0 flex items-center justify-center text-zinc-300">
+            <svg id="thumbIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <img id="thumbImg" class="hidden w-full h-full object-cover" alt="Preview" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-white truncate" id="fileNameLabel">Upload or Drop Photo</p>
+            <p class="text-[11px] text-zinc-400">JPG, PNG, WebP &middot; Full photo preserved</p>
+          </div>
+        </div>
+        <!-- Photo Tone: Colour vs Black & White -->
+        <div class="mt-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium text-zinc-400">Photo Tone</span>
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white/[0.05] border border-white/10 w-[205px]">
+            <button id="btnPhotoColor" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow">
+              Colour
+            </button>
+            <button id="btnPhotoBW" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+              Black &amp; White
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Card Back Word / Message -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <label for="messageInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">2. Card Back Word</label>
+          <span id="wordCountBadge" class="text-[11px] font-mono text-zinc-400">0/5 words &middot; Default: CARD</span>
+        </div>
+        <input
+          id="messageInput"
+          type="text"
+          maxlength="44"
+          placeholder="e.g. HELLO (blank = CARD)"
+          class="w-full rounded-xl bg-white/[0.05] border border-white/12 focus:border-white/35 focus:bg-white/[0.08] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition"
+        />
+      </section>
+
+      <!-- 3. Custom Color & 5 Luxury Presets -->
+      <section>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="colorTextInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">3. Theme Colour</label>
+          <span id="colorNameLabel" class="text-[11px] font-medium text-zinc-300">Sapphire Royale</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 mb-2 leading-snug">Pick colour by tapping on the colour box, or from preset colour options below</p>
+        <div class="flex items-center gap-2 mb-2.5">
+          <input
+            id="colorTextInput"
+            type="text"
+            value="sapphire"
+            placeholder="gold, crimson, emerald, #ff6600..."
+            class="flex-1 rounded-xl bg-white/[0.05] border border-white/12 focus:border-white/35 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition"
+          />
+          <label class="w-11 h-10 rounded-xl border border-white/20 overflow-hidden cursor-pointer shrink-0" title="Pick any color">
+            <input id="colorPicker" type="color" value="#307ae4" class="w-14 h-14 -m-2 cursor-pointer bg-transparent border-0" />
+          </label>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+          <button type="button" data-theme="0" class="preset-btn rounded-xl py-1.5 px-1 text-[10px] font-semibold border border-white/20 bg-white/10 hover:bg-white/15 transition flex flex-col items-center gap-1">
+            <span class="w-4 h-4 rounded-full shadow" style="background: linear-gradient(135deg,#7cc8ff,#1e4db7)"></span>
+            <span class="text-zinc-200">Sapphire</span>
+          </button>
+          <button type="button" data-theme="1" class="preset-btn rounded-xl py-1.5 px-1 text-[10px] font-semibold border border-white/12 bg-white/[0.04] hover:bg-white/10 transition flex flex-col items-center gap-1">
+            <span class="w-4 h-4 rounded-full shadow" style="background: linear-gradient(135deg,#ff7ca8,#c81d42)"></span>
+            <span class="text-zinc-300">Crimson</span>
+          </button>
+          <button type="button" data-theme="2" class="preset-btn rounded-xl py-1.5 px-1 text-[10px] font-semibold border border-white/12 bg-white/[0.04] hover:bg-white/10 transition flex flex-col items-center gap-1">
+            <span class="w-4 h-4 rounded-full shadow" style="background: linear-gradient(135deg,#5ef5d8,#13968a)"></span>
+            <span class="text-zinc-300">Emerald</span>
+          </button>
+          <button type="button" data-theme="3" class="preset-btn rounded-xl py-1.5 px-1 text-[10px] font-semibold border border-white/12 bg-white/[0.04] hover:bg-white/10 transition flex flex-col items-center gap-1">
+            <span class="w-4 h-4 rounded-full shadow" style="background: linear-gradient(135deg,#d8a8ff,#ffae78)"></span>
+            <span class="text-zinc-300">Opal</span>
+          </button>
+          <button type="button" data-theme="4" class="preset-btn rounded-xl py-1.5 px-1 text-[10px] font-semibold border border-white/12 bg-white/[0.04] hover:bg-white/10 transition flex flex-col items-center gap-1">
+            <span class="w-4 h-4 rounded-full shadow" style="background: linear-gradient(135deg,#ffe999,#d4941c)"></span>
+            <span class="text-zinc-300">Gold</span>
+          </button>
+          <button type="button" data-theme="5" class="preset-btn rounded-xl py-1.5 px-1 text-[10px] font-semibold border border-white/15 bg-white/[0.05] hover:bg-white/12 transition flex flex-col items-center gap-1">
+            <span class="w-4 h-4 rounded-full shadow border border-zinc-400/70 flex items-center justify-center" style="background: linear-gradient(135deg,#2a2d36,#07080c 58%,#3b404c)">
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+            </span>
+            <span class="text-zinc-200">Black</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Mode Toggle & Options -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-zinc-300">4. Render Mode</label>
+          <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer select-none">
+            <input id="chkCutout" type="checkbox" class="accent-amber-400 rounded cursor-pointer" />
+            <span>Cutout BG</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10 mb-2.5">
+          <button id="btnModeAscii" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow">
+            Hi-Res ASCII
+          </button>
+          <button id="btnModePixel" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+            Pixelated
+          </button>
+          <button id="btnModeHD" type="button" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+            Original HD
+          </button>
+        </div>
+        <div id="pixelSizeWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400">Pixel Size</span>
+            <span id="pixelSizeLabel" class="font-mono text-zinc-200">10 px</span>
+          </div>
+          <input id="pixelSizeSlider" type="range" min="4" max="24" step="1" value="10" />
+        </div>
+        <div id="asciiWordWrap" class="mt-2">
+          <input
+            id="asciiWordInput"
+            type="text"
+            maxlength="24"
+            placeholder="Custom ASCII fill word (optional)"
+            class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-white/30 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none transition"
+          />
+        </div>
+      </section>
+
+      <!-- 5. Number of Spins & Still Hold Timing -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-zinc-300">5. Spins &amp; Hold Time</label>
+          <span id="spinsLabel" class="text-xs font-mono text-white">1 Spin</span>
+        </div>
+        <div class="flex items-center gap-2.5 mb-3">
+          <button id="btnSpinMinus" type="button" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/12 text-white font-bold flex items-center justify-center transition">&minus;</button>
+          <input id="spinsSlider" type="range" min="1" max="6" step="1" value="1" class="flex-1" />
+          <button id="btnSpinPlus" type="button" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/12 text-white font-bold flex items-center justify-center transition">+</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="beforeSpinInput" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Before Spin (sec)</label>
+            <input
+              id="beforeSpinInput"
+              type="number"
+              min="0"
+              max="30"
+              step="0.5"
+              value="3"
+              class="w-full rounded-xl bg-white/[0.05] border border-white/12 focus:border-white/35 px-3 py-2 text-xs font-mono text-white outline-none transition"
+            />
+          </div>
+          <div>
+            <label for="afterSpinInput" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-400 mb-1">After Spin (sec)</label>
+            <input
+              id="afterSpinInput"
+              type="number"
+              min="0.5"
+              max="30"
+              step="0.5"
+              value="3"
+              class="w-full rounded-xl bg-white/[0.05] border border-white/12 focus:border-white/35 px-3 py-2 text-xs font-mono text-white outline-none transition"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Download Video & Snapshot -->
+      <section class="pt-1 mt-auto space-y-2.5">
+        <button id="btnDownloadVideo" type="button" class="btn-glow w-full py-3.5 px-4 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span id="btnDownloadText">Download Card Video</span>
+        </button>
+
+        <div id="recProgressWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-300">
+            <span id="recProgressLabel">Recording 30 FPS video...</span>
+            <button id="btnCancelRec" type="button" class="text-red-400 hover:text-red-300 underline">Cancel</button>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="recProgressBar" class="h-full rounded-full transition-all duration-100" style="width: 0%; background: var(--accent-gold);"></div>
+          </div>
+        </div>
+
+        <button id="btnSnapshot" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/12 text-xs font-semibold text-zinc-200 transition">
+          Save Snapshot PNG
+        </button>
+
+        <footer class="pt-2 text-[11px] text-center text-zinc-400 font-medium tracking-wide">
+          Made and Developed by Abhyuday Sharma (Pixelate)
+        </footer>
+      </section>
+    </aside>
+  </div>
+
+  <div id="toast" class="glass-pill px-4 py-2.5 rounded-full text-xs font-medium text-white shadow-2xl border border-white/15"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const TAU = Math.PI * 2;
+    const BACK_SKETCH_END = 1.5;
+    const BACK_HOLD_END = 3.0;
+    const LOOP_SECONDS = 10.0;
+
+    // Exact 5 luxury presets from pics.py
+    // (name, smoke_a, smoke_b, smoke_crest, line_glow, border_gold, spark, back_deep, back_accent, uno_top, uno_bot)
+    const PRESET_THEMES = [
+      {
+        name: "Sapphire Royale",
+        smokeA: [48, 108, 220], smokeB: [110, 194, 255], smokeCrest: [220, 246, 255],
+        lineGlow: [156, 214, 255], borderGold: [242, 206, 128], spark: [236, 248, 255],
+        backDeep: [12, 22, 54], backAccent: [48, 122, 228], unoTop: [255, 246, 186], unoBot: [255, 194, 52],
+      },
+      {
+        name: "Crimson UNO",
+        smokeA: [210, 74, 118], smokeB: [246, 126, 174], smokeCrest: [255, 220, 236],
+        lineGlow: [255, 176, 206], borderGold: [250, 214, 124], spark: [255, 246, 252],
+        backDeep: [56, 10, 24], backAccent: [218, 36, 62], unoTop: [255, 248, 176], unoBot: [255, 196, 36],
+      },
+      {
+        name: "Emerald Jade",
+        smokeA: [28, 176, 164], smokeB: [72, 238, 208], smokeCrest: [212, 255, 248],
+        lineGlow: [118, 252, 226], borderGold: [232, 212, 144], spark: [225, 255, 252],
+        backDeep: [8, 42, 40], backAccent: [36, 196, 168], unoTop: [255, 250, 196], unoBot: [246, 204, 82],
+      },
+      {
+        name: "Opal Noir",
+        smokeA: [184, 130, 242], smokeB: [252, 182, 124], smokeCrest: [255, 244, 220],
+        lineGlow: [228, 204, 255], borderGold: [248, 216, 146], spark: [255, 248, 236],
+        backDeep: [28, 18, 46], backAccent: [168, 104, 226], unoTop: [255, 246, 194], unoBot: [255, 182, 86],
+      },
+      {
+        name: "Imperial Gold",
+        smokeA: [196, 134, 24], smokeB: [255, 204, 72], smokeCrest: [255, 248, 208],
+        lineGlow: [255, 218, 112], borderGold: [255, 216, 98], spark: [255, 250, 224],
+        backDeep: [36, 24, 6], backAccent: [224, 162, 36], unoTop: [255, 252, 214], unoBot: [238, 168, 24],
+      },
+      {
+        name: "Glamour Black",
+        isGlamourBlack: true,
+        smokeA: [74, 80, 96], smokeB: [164, 174, 194], smokeCrest: [242, 246, 255],
+        lineGlow: [210, 218, 234], borderGold: [216, 224, 238], spark: [250, 252, 255],
+        backDeep: [7, 8, 12], backAccent: [148, 156, 174], unoTop: [255, 255, 255], unoBot: [176, 184, 198],
+      },
+    ];
+
+    const NONE_M = 0, SMOKE_M = 1, PORTRAIT_M = 2, RIM_M = 3, SPARK_M = 4;
+    const EDGE_CHARS = "/\\|_-=()[]<>^v~'`\",.:;+*";
+    const BAYER4 = [
+      [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+      [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+      [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+      [15 / 16, 7 / 16, 13 / 16, 5 / 16],
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const isMobile = window.innerWidth < 768;
+    const OUT_W = isMobile ? 960 : 1152;
+    const OUT_H = isMobile ? 540 : 648;
+    // True 2:3 monospace cell (4x6) matching SUB_X:SUB_Y (2:3) -> exact 16:9 scene with zero horizontal stretch
+    const CELL_W = 4;
+    const CELL_H = 6;
+    const COLS = Math.floor(OUT_W / CELL_W);
+    const ROWS = Math.floor(OUT_H / CELL_H);
+    const SUB_X = 2, SUB_Y = 3;
+    const SCENE_W = COLS * SUB_X;
+    const SCENE_H = ROWS * SUB_Y;
+
+    const state = {
+      theme: PRESET_THEMES[0],
+      message: "CARD",
+      spins: 1,
+      beforeSpinSec: 3.0,
+      afterSpinSec: 3.0,
+      renderMode: "ascii", // "ascii" | "pixel" | "hd"
+      pixelMode: false,
+      pixelMix: 0.0,
+      pixelSize: 10,
+      bwPhoto: false,
+      cutoutBg: false,
+      paused: false,
+      seconds: 0,
+      lastTs: 0,
+      manualFlip: 0,
+      targetFlip: 0,
+      uploadedImg: null,
+      fileName: "pixelate-card",
+      isRecording: false,
+      recorder: null,
+      recStartMs: 0,
+      recDuration: 8.0,
+    };
+
+    function getFlipDuration() {
+      return 1.4 + (state.spins - 1) * 0.85;
+    }
+
+    function getVideoDuration() {
+      return state.beforeSpinSec + getFlipDuration() + state.afterSpinSec;
+    }
+
+    // =========================================================================
+    // MATH & NOISE UTILITIES (EXACT PYTHON FORMULAS)
+    // =========================================================================
+    function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+    function smoothstep(lo, hi, x) {
+      const t = clamp((x - lo) / (hi - lo), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function valueNoise(x, y, seed) {
+      const xi = Math.floor(x), yi = Math.floor(y);
+      const fx = smoothstep(0, 1, x - xi);
+      const fy = smoothstep(0, 1, y - yi);
+      const corner = (i, j) => {
+        const h = Math.sin((xi + i) * 127.1 + (yi + j) * 311.7 + seed * 74.7) * 43758.5453;
+        return h - Math.floor(h);
+      };
+      const top = corner(0, 0) + (corner(1, 0) - corner(0, 0)) * fx;
+      const bot = corner(0, 1) + (corner(1, 1) - corner(0, 1)) * fx;
+      return top + (bot - top) * fy;
+    }
+
+    function fbm(x, y, octaves, seed) {
+      let total = 0, amp = 0.5, norm = 0;
+      for (let k = 0; k < octaves; k++) {
+        total += amp * valueNoise(x, y, seed + k);
+        norm += amp;
+        x = x * 2.03 + 1.7;
+        y = y * 2.03 + 9.2;
+        amp *= 0.5;
+      }
+      return total / norm;
+    }
+
+    function boxBlur2D(src, w, h, radius, passes = 2) {
+      let cur = new Float32Array(src);
+      let tmp = new Float32Array(w * h);
+      const r = Math.max(1, radius);
+      const win = 2 * r + 1;
+      for (let p = 0; p < passes; p++) {
+        // Horizontal
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          let sum = 0;
+          for (let k = -r; k <= r; k++) sum += cur[row + clamp(k, 0, w - 1)];
+          tmp[row] = sum / win;
+          for (let x = 1; x < w; x++) {
+            sum += cur[row + Math.min(w - 1, x + r)] - cur[row + Math.max(0, x - r - 1)];
+            tmp[row + x] = sum / win;
+          }
+        }
+        // Vertical
+        for (let x = 0; x < w; x++) {
+          let sum = 0;
+          for (let k = -r; k <= r; k++) sum += tmp[clamp(k, 0, h - 1) * w + x];
+          cur[x] = sum / win;
+          for (let y = 1; y < h; y++) {
+            sum += tmp[Math.min(h - 1, y + r) * w + x] - tmp[Math.max(0, y - r - 1) * w + x];
+            cur[y * w + x] = sum / win;
+          }
+        }
+      }
+      return cur;
+    }
+
+    function roundedRectSDF(w, h, radius) {
+      const out = new Float32Array(w * h);
+      const bx = Math.max(1, w * 0.5 - radius);
+      const by = Math.max(1, h * 0.5 - radius);
+      let idx = 0;
+      for (let y = 0; y < h; y++) {
+        const py = Math.abs(y + 0.5 - h * 0.5);
+        const qy = Math.max(py - by, 0);
+        for (let x = 0; x < w; x++) {
+          const px = Math.abs(x + 0.5 - w * 0.5);
+          const qx = Math.max(px - bx, 0);
+          out[idx++] = Math.hypot(qx, qy) + Math.min(Math.max(px - bx, py - by), 0) - radius;
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // CUSTOM COLOR PARSER -> FULL LUXURY PALETTE
+    // =========================================================================
+    const COLOR_ALIASES = {
+      sapphire: 0, "sapphire royale": 0,
+      crimson: 1, "crimson uno": 1, red: 1,
+      emerald: 2, "emerald jade": 2, jade: 2,
+      opal: 3, "opal noir": 3,
+      gold: 4, "imperial gold": 4, golden: 4,
+      black: 5, "glamour black": 5, obsidian: 5, noir: 5,
+    };
+    const parseCtx = document.createElement("canvas").getContext("2d");
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return [h * 360, s * 100, l * 100];
+    }
+
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360 / 360;
+      s = clamp(s, 0, 100) / 100;
+      l = clamp(l, 0, 100) / 100;
+      if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      const f = (t) => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)];
+    }
+
+    function rgbToHex(c) {
+      return "#" + c.map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("");
+    }
+
+    function buildCustomTheme(colorStr) {
+      const cleaned = (colorStr || "").trim().toLowerCase();
+      if (!cleaned) return null;
+      if (cleaned in COLOR_ALIASES) return PRESET_THEMES[COLOR_ALIASES[cleaned]];
+      parseCtx.fillStyle = "#010203";
+      parseCtx.fillStyle = cleaned;
+      if (parseCtx.fillStyle === "#010203" && cleaned !== "#010203") return null;
+      parseCtx.clearRect(0, 0, 1, 1);
+      parseCtx.fillRect(0, 0, 1, 1);
+      const d = parseCtx.getImageData(0, 0, 1, 1).data;
+      const [h, s, l] = rgbToHsl(d[0], d[1], d[2]);
+      if (l < 15) return PRESET_THEMES[5];
+      const sat = clamp(s, 36, 95);
+      return {
+        name: colorStr.trim().toUpperCase(),
+        smokeA: hslToRgb(h - 10, sat * 0.85, 44),
+        smokeB: hslToRgb(h + 14, Math.min(100, sat * 0.95), 64),
+        smokeCrest: hslToRgb(h + 6, Math.min(100, sat * 0.72), 88),
+        lineGlow: hslToRgb(h, Math.min(100, sat * 0.85), 76),
+        borderGold: [242, 206, 128],
+        spark: hslToRgb(h, 55, 93),
+        backDeep: hslToRgb(h, Math.min(72, sat * 0.85), 11),
+        backAccent: hslToRgb(h, sat, 52),
+        unoTop: [255, 248, 190],
+        unoBot: [255, 194, 48],
+      };
+    }
+
+    // =========================================================================
+    // PRE-RENDERED MICRO-ASCII GLYPH ATLAS & EDGE-MATCHING SHAPES (EXACT PICS.PY)
+    // =========================================================================
+    const WORD_SETS = {
+      [SMOKE_M]: " .,:;~",
+      [PORTRAIT_M]: "pixelatecardglow",
+      [RIM_M]: "*+:=~",
+      [SPARK_M]: "*+\u00b7",
+    };
+
+    const atlasChars = Array.from(new Set((" " + Object.values(WORD_SETS).join("") + EDGE_CHARS).split(""))).sort();
+    const BLANK_CODE = atlasChars.indexOf(" ");
+    const glyphMasks = []; // Uint8Array(CELL_W * CELL_H) per char
+    const edgeCodes = Array.from(new Set(EDGE_CHARS.split(""))).map((ch) => atlasChars.indexOf(ch));
+    const edgeShapes = new Float32Array(edgeCodes.length * 6); // 2x3 normalized shapes
+
+    function buildGlyphAtlas() {
+      const c = document.createElement("canvas");
+      c.width = CELL_W;
+      c.height = CELL_H;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+
+      const sm = document.createElement("canvas");
+      sm.width = SUB_X;
+      sm.height = SUB_Y;
+      const sctx = sm.getContext("2d", { willReadFrequently: true });
+
+      const rawShapes = [];
+      for (let i = 0; i < atlasChars.length; i++) {
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, CELL_W, CELL_H);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 ${CELL_H}px "JetBrains Mono", Consolas, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(atlasChars[i], CELL_W * 0.5, CELL_H * 0.54);
+
+        const id = ctx.getImageData(0, 0, CELL_W, CELL_H).data;
+        const mask = new Uint8Array(CELL_W * CELL_H);
+        for (let p = 0; p < mask.length; p++) mask[p] = id[p * 4];
+        glyphMasks.push(mask);
+
+        sctx.clearRect(0, 0, SUB_X, SUB_Y);
+        sctx.drawImage(c, 0, 0, SUB_X, SUB_Y);
+        const sid = sctx.getImageData(0, 0, SUB_X, SUB_Y).data;
+        const sh = new Float32Array(6);
+        for (let k = 0; k < 6; k++) sh[k] = sid[k * 4] / 255.0;
+        rawShapes.push(sh);
+      }
+
+      // Normalize edge shapes (zero mean, unit norm) for fast dot-product matching
+      for (let e = 0; e < edgeCodes.length; e++) {
+        const sh = rawShapes[edgeCodes[e]];
+        let mean = 0;
+        for (let k = 0; k < 6; k++) mean += sh[k];
+        mean /= 6;
+        let norm = 0;
+        for (let k = 0; k < 6; k++) {
+          const d = sh[k] - mean;
+          norm += d * d;
+        }
+        norm = Math.max(Math.sqrt(norm), 1e-6);
+        for (let k = 0; k < 6; k++) edgeShapes[e * 6 + k] = (sh[k] - mean) / norm;
+      }
+    }
+
+    // Precompute semantic word letter lookup per cell
+    const letterGrid = new Int16Array(5 * ROWS * COLS);
+    function buildLetterGrid() {
+      letterGrid.fill(BLANK_CODE);
+      for (const [kStr, word] of Object.entries(WORD_SETS)) {
+        const kind = Number(kStr);
+        const codes = word.split("").map((ch) => atlasChars.indexOf(ch));
+        const len = codes.length;
+        const base = kind * ROWS * COLS;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            letterGrid[base + r * COLS + c] = codes[(c + 5 * r) % len];
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // DEFAULT DEMO PORTRAIT (SLEEK TALL 9:16 VERTICAL PROPORTIONS LIKE PICS.PY)
+    // =========================================================================
+    function createDemoPortrait() {
+      const c = document.createElement("canvas");
+      c.width = 420;
+      c.height = 760;
+      const ctx = c.getContext("2d");
+      const bg = ctx.createLinearGradient(0, 0, 420, 760);
+      bg.addColorStop(0, "#12244a");
+      bg.addColorStop(0.5, "#1d3b66");
+      bg.addColorStop(1, "#0b1224");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 420, 760);
+
+      // Ethereal glowing moon & botanical silhouette
+      const halo = ctx.createRadialGradient(210, 260, 15, 210, 260, 200);
+      halo.addColorStop(0, "rgba(255, 236, 178, 0.95)");
+      halo.addColorStop(0.35, "rgba(110, 194, 255, 0.45)");
+      halo.addColorStop(1, "rgba(12, 22, 54, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, 420, 760);
+
+      ctx.save();
+      ctx.translate(210, 410);
+      for (let layer = 0; layer < 3; layer++) {
+        const count = 8 - layer * 2;
+        const rad = 140 - layer * 32;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * TAU + layer * 0.45;
+          ctx.save();
+          ctx.rotate(ang);
+          const g = ctx.createLinearGradient(0, 0, 0, -rad);
+          g.addColorStop(0, layer === 2 ? "#ffe8a3" : "#4ca6ff");
+          g.addColorStop(1, "rgba(235, 248, 255, 0.94)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-rad * 0.42, -rad * 0.36, -rad * 0.25, -rad * 0.88, 0, -rad);
+          ctx.bezierCurveTo(rad * 0.25, -rad * 0.88, rad * 0.42, -rad * 0.36, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      const core = ctx.createRadialGradient(210, 410, 4, 210, 410, 34);
+      core.addColorStop(0, "#ffffff");
+      core.addColorStop(0.55, "#ffd466");
+      core.addColorStop(1, "rgba(255, 190, 60, 0)");
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(210, 410, 34, 0, TAU);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255, 248, 230, 0.82)";
+      ctx.font = "700 17px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("UPLOAD YOUR PHOTO", 210, 695);
+      return c;
+    }
+
+    // =========================================================================
+    // EXACT PICS.PY CARD BACK & FRONT TEXTURE BUILDERS
+    // =========================================================================
+    let cardData = null;
+    let backTex = null;   // { rgb: Float32Array, rim: Float32Array, edges: Float32Array }
+    let frontTex = null;  // { rgb: Float32Array, rim: Float32Array }
+    let hdBackCanvas = null;
+    let hdFrontCanvas = null;
+    let currentSourceImg = null;
+
+    function splitUnoLines(message) {
+      const words = (message || "CARD").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+      if (words.length === 0) return ["CARD"];
+      if (words.length === 1) return words;
+      if (words.length === 2 && words.join(" ").length <= 10) return [words.join(" ")];
+      let best = 1, bestScore = 1e9;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(" ");
+        const l2 = words.slice(i).join(" ");
+        const sc = Math.max(l1.length, l2.length) * 10 + Math.abs(l1.length - l2.length);
+        if (sc < bestScore) { bestScore = sc; best = i; }
+      }
+      return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+    }
+
+    function renderUnoTextOverlay(cw, ch, message, unoTop, unoBot) {
+      const lines = splitUnoLines(message);
+      const hi = 2;
+      const hw = cw * hi, hh = ch * hi;
+      const c = document.createElement("canvas");
+      c.width = hw; c.height = hh;
+      const ctx = c.getContext("2d");
+
+      ctx.save();
+      ctx.translate(hw * 0.5, hh * 0.5);
+      ctx.rotate((-11.5 * Math.PI) / 180);
+
+      let fSize = Math.max(24, Math.round(Math.min(hw, hh) * 0.25));
+      const maxW = hw * 0.72, maxH = hh * 0.36;
+      while (fSize > 16) {
+        ctx.font = `900 ${fSize}px Impact, "Arial Black", "Franklin Gothic Heavy", sans-serif`;
+        const lw = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+        if (lw <= maxW && fSize * 0.96 * lines.length <= maxH) break;
+        fSize -= 2;
+      }
+      ctx.font = `900 ${fSize}px Impact, "Arial Black", "Franklin Gothic Heavy", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+
+      const stroke = Math.max(5, Math.round(fSize * 0.12));
+      const extrude = Math.max(6, Math.round(fSize * 0.14));
+      const lineStep = fSize * 0.96;
+      const yStart = -((lines.length - 1) * lineStep) * 0.5;
+
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const y = yStart + i * lineStep;
+        // Heavy UNO-style 3D extruded drop shadow down-left
+        ctx.fillStyle = "#08060c";
+        ctx.strokeStyle = "#08060c";
+        ctx.lineWidth = stroke * 1.85;
+        for (let d = extrude; d >= 1; d--) {
+          ctx.strokeText(ln, -d * 0.85, y + d * 0.95);
+          ctx.fillText(ln, -d * 0.85, y + d * 0.95);
+        }
+        ctx.strokeText(ln, 0, y);
+
+        // Glossy vertical gold-amber gradient with upper-third highlight stripe
+        const grad = ctx.createLinearGradient(0, y - fSize * 0.48, 0, y + fSize * 0.48);
+        grad.addColorStop(0.0, `rgb(${unoTop[0]},${unoTop[1]},${unoTop[2]})`);
+        grad.addColorStop(0.24, "#ffffff");
+        grad.addColorStop(0.45, `rgb(${unoTop[0]},${unoTop[1]},${unoTop[2]})`);
+        grad.addColorStop(1.0, `rgb(${unoBot[0]},${unoBot[1]},${unoBot[2]})`);
+        ctx.fillStyle = grad;
+        ctx.fillText(ln, 0, y);
+      }
+      ctx.restore();
+
+      const out = document.createElement("canvas");
+      out.width = cw; out.height = ch;
+      const octx = out.getContext("2d", { willReadFrequently: true });
+      octx.drawImage(c, 0, 0, cw, ch);
+      const id = octx.getImageData(0, 0, cw, ch).data;
+      const rgb = new Float32Array(cw * ch * 3);
+      const alp = new Float32Array(cw * ch);
+      for (let p = 0; p < cw * ch; p++) {
+        rgb[p * 3] = id[p * 4] / 255;
+        rgb[p * 3 + 1] = id[p * 4 + 1] / 255;
+        rgb[p * 3 + 2] = id[p * 4 + 2] / 255;
+        alp[p] = id[p * 4 + 3] / 255;
+      }
+      return { rgb, alp };
+    }
+
+    function computeSobelEdges(rgb, w, h) {
+      const lum = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        lum[i] = 0.30 * rgb[i * 3] + 0.59 * rgb[i * 3 + 1] + 0.11 * rgb[i * 3 + 2];
+      }
+      const grad = new Float32Array(w * h);
+      let maxG = 1e-4;
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - 1), y1 = Math.min(h - 1, y + 1);
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - 1), x1 = Math.min(w - 1, x + 1);
+          const gx = lum[y * w + x1] - lum[y * w + x0];
+          const gy = lum[y1 * w + x] - lum[y0 * w + x];
+          const g = Math.hypot(gx, gy);
+          grad[y * w + x] = g;
+          if (g > maxG) maxG = g;
+        }
+      }
+      const norm = maxG * 0.45;
+      for (let i = 0; i < grad.length; i++) grad[i] = clamp(grad[i] / norm, 0, 1);
+      return grad;
+    }
+
+    function buildCardGeometryFromImage(img) {
+      currentSourceImg = img;
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const padFrac = 0.048;
+      const cardAspect = (iw * (1 + 2 * padFrac)) / (ih * (1 + 2 * padFrac));
+      const maxH = SCENE_H * 0.88;
+      const maxW = SCENE_W * 0.72;
+      let cw, ch;
+      if (maxH * cardAspect <= maxW) {
+        ch = Math.max(48, Math.round(maxH));
+        cw = Math.max(48, Math.round(ch * cardAspect));
+      } else {
+        cw = Math.max(48, Math.round(maxW));
+        ch = Math.max(48, Math.round(cw / cardAspect));
+      }
+
+      const padPx = Math.max(5, Math.round(Math.min(cw, ch) * padFrac));
+      const pw = Math.max(24, cw - 2 * padPx);
+      const ph = Math.max(24, ch - 2 * padPx);
+
+      // Draw entire uploaded picture without cropping
+      const pCan = document.createElement("canvas");
+      pCan.width = pw; pCan.height = ph;
+      const pCtx = pCan.getContext("2d", { willReadFrequently: true });
+      pCtx.drawImage(img, 0, 0, pw, ph);
+      const pid = pCtx.getImageData(0, 0, pw, ph).data;
+
+      const photoFull = new Float32Array(cw * ch * 3);
+      for (let y = 0; y < ph; y++) {
+        for (let x = 0; x < pw; x++) {
+          const si = (y * pw + x) * 4;
+          const di = ((y + padPx) * cw + (x + padPx)) * 3;
+          photoFull[di] = clamp((pid[si] / 255 - 0.02) * 1.05, 0, 1);
+          photoFull[di + 1] = clamp((pid[si + 1] / 255 - 0.02) * 1.05, 0, 1);
+          photoFull[di + 2] = clamp((pid[si + 2] / 255 - 0.02) * 1.05, 0, 1);
+        }
+      }
+
+      // Optional studio cutout mask (edge-seeded flood fill)
+      const fgMask = new Float32Array(cw * ch);
+      const sw = Math.min(120, pw), sh = Math.max(20, Math.round(ph * sw / pw));
+      const smCan = document.createElement("canvas");
+      smCan.width = sw; smCan.height = sh;
+      const smCtx = smCan.getContext("2d", { willReadFrequently: true });
+      smCtx.drawImage(img, 0, 0, sw, sh);
+      const smd = smCtx.getImageData(0, 0, sw, sh).data;
+      // Sample top-left & top-right corners for studio backdrop color
+      const bgR = (smd[(Math.floor(sh * 0.16) * sw + Math.floor(sw * 0.16)) * 4] + smd[(Math.floor(sh * 0.16) * sw + Math.floor(sw * 0.84)) * 4]) * 0.5 / 255;
+      const bgG = (smd[(Math.floor(sh * 0.16) * sw + Math.floor(sw * 0.16)) * 4 + 1] + smd[(Math.floor(sh * 0.16) * sw + Math.floor(sw * 0.84)) * 4 + 1]) * 0.5 / 255;
+      const bgB = (smd[(Math.floor(sh * 0.16) * sw + Math.floor(sw * 0.16)) * 4 + 2] + smd[(Math.floor(sh * 0.16) * sw + Math.floor(sw * 0.84)) * 4 + 2]) * 0.5 / 255;
+
+      const visited = new Uint8Array(sw * sh);
+      const q = [];
+      const isCand = (idx) => {
+        const r = smd[idx * 4] / 255, g = smd[idx * 4 + 1] / 255, b = smd[idx * 4 + 2] / 255;
+        const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+        const mean = (r + g + b) / 3;
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        return (mean > 0.62 && sat < 0.14) || dist < 0.30;
+      };
+      for (let x = 0; x < sw; x++) {
+        if (isCand(x) && !visited[x]) { visited[x] = 1; q.push(x); }
+      }
+      for (let y = 0; y < sh; y++) {
+        for (const x of [0, sw - 1]) {
+          const i = y * sw + x;
+          if (isCand(i) && !visited[i]) { visited[i] = 1; q.push(i); }
+        }
+      }
+      let head = 0;
+      while (head < q.length) {
+        const cur = q[head++];
+        const cx = cur % sw, cy = (cur / sw) | 0;
+        const nbrs = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
+        for (const [nx, ny] of nbrs) {
+          if (nx >= 0 && nx < sw && ny >= 0 && ny < sh) {
+            const ni = ny * sw + nx;
+            if (!visited[ni] && isCand(ni)) { visited[ni] = 1; q.push(ni); }
+          }
+        }
+      }
+      const fgSmall = new Float32Array(sw * sh);
+      for (let i = 0; i < sw * sh; i++) fgSmall[i] = 1 - visited[i];
+      const fgBlur = boxBlur2D(fgSmall, sw, sh, 1, 2);
+      for (let y = 0; y < ph; y++) {
+        const sy = clamp(Math.floor(y * sh / ph), 0, sh - 1);
+        for (let x = 0; x < pw; x++) {
+          const sx = clamp(Math.floor(x * sw / pw), 0, sw - 1);
+          fgMask[(y + padPx) * cw + (x + padPx)] = smoothstep(0.18, 0.82, fgBlur[sy * sw + sx]);
+        }
+      }
+
+      const radius = Math.max(10, Math.min(cw, ch) * 0.085);
+      const outerSdf = roundedRectSDF(cw, ch, radius);
+      const cardAlpha = new Float32Array(cw * ch);
+      const bw = Math.max(3.5, padPx * 0.56);
+      const outerBevel = new Float32Array(cw * ch);
+      const outerHi = new Float32Array(cw * ch);
+      for (let i = 0; i < cw * ch; i++) {
+        const s = outerSdf[i];
+        cardAlpha[i] = smoothstep(1.1, -1.1, s);
+        outerBevel[i] = smoothstep(0.6, -1.1, s) * smoothstep(-bw - 1.2, -bw + 0.5, s);
+        outerHi[i] = Math.exp(-Math.pow((s + bw * 0.30) / 0.95, 2));
+      }
+
+      const innerSdf = roundedRectSDF(pw, ph, Math.max(4, radius - padPx * 0.72));
+      const photoWin = new Float32Array(cw * ch);
+      const innerBevel = new Float32Array(cw * ch);
+      for (let y = 0; y < ph; y++) {
+        for (let x = 0; x < pw; x++) {
+          const s = innerSdf[y * pw + x];
+          const di = (y + padPx) * cw + (x + padPx);
+          photoWin[di] = smoothstep(1.0, -1.0, s);
+          innerBevel[di] = Math.exp(-Math.pow((s + 0.5) / 1.35, 2));
+        }
+      }
+
+      // Radial reveal coordinate for Phase 1 sketch-in
+      const revealCoord = new Float32Array(cw * ch);
+      for (let y = 0; y < ch; y++) {
+        const py = (y / (ch - 1)) * 2 - 1;
+        for (let x = 0; x < cw; x++) {
+          const px = (x / (cw - 1)) * 2 - 1;
+          revealCoord[y * cw + x] = clamp(0.72 * Math.hypot(px * 0.85, py * 0.95), 0, 1);
+        }
+      }
+
+      // 3D sparkle anchor points along outer metallic border
+      const spUV = [];
+      for (let i = 0; i < 45; i++) {
+        const t = (i / 45) * 4;
+        let u = 0, v = 0;
+        if (t < 1) { u = -0.96 + 1.92 * t; v = -0.96; }
+        else if (t < 2) { u = 0.96; v = -0.96 + 1.92 * (t - 1); }
+        else if (t < 3) { u = 0.96 - 1.92 * (t - 2); v = 0.96; }
+        else { u = -0.96; v = 0.96 - 1.92 * (t - 3); }
+        spUV.push({ u, v, ph: Math.random(), rt: 2 + Math.floor(Math.random() * 4), sz: 5 + Math.random() * 7 });
+      }
+
+      cardData = {
+        cw, ch, radius, bw, outerSdf, cardAlpha, photoFull, photoWin, fgMask,
+        outerBevel, innerBevel, outerHi, revealCoord, spUV,
+      };
+      rebuildSmokeAura();
+      rebuildCardBack();
+      rebuildCardFront();
+      rebuildHdCardBack();
+      rebuildHdCardFront();
+    }
+
+    // =========================================================================
+    // NATIVE HIGH-RESOLUTION CARD CANVASES (ORIGINAL HD MODE — ZERO PIXELATION)
+    // =========================================================================
+    function getHdCardDims() {
+      const iw = currentSourceImg ? (currentSourceImg.naturalWidth || currentSourceImg.width) : 420;
+      const ih = currentSourceImg ? (currentSourceImg.naturalHeight || currentSourceImg.height) : 760;
+      const padFrac = 0.048;
+      const cardAspect = (iw * (1 + 2 * padFrac)) / (ih * (1 + 2 * padFrac));
+      const maxH = OUT_H * 0.88;
+      const maxW = OUT_W * 0.72;
+      let cw, ch;
+      if (maxH * cardAspect <= maxW) {
+        ch = Math.max(96, Math.round(maxH));
+        cw = Math.max(96, Math.round(ch * cardAspect));
+      } else {
+        cw = Math.max(96, Math.round(maxW));
+        ch = Math.max(96, Math.round(cw / cardAspect));
+      }
+      const padPx = Math.max(10, Math.round(Math.min(cw, ch) * padFrac));
+      const radius = Math.max(18, Math.min(cw, ch) * 0.085);
+      return { cw, ch, padPx, radius };
+    }
+
+    function traceRoundedRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function rebuildHdCardBack() {
+      if (!cardData) return;
+      const { cw, ch, padPx, radius } = getHdCardDims();
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+      const th = state.theme;
+      const isBlack = !!th.isGlamourBlack;
+      const rgbStr = (a, alpha = 1) => `rgba(${a[0]},${a[1]},${a[2]},${alpha})`;
+      const goldStr = rgbStr(th.borderGold, 1);
+      const ivoryStr = isBlack ? "#f5f8ff" : "#fff6e0";
+
+      ctx.save();
+      traceRoundedRect(ctx, 0, 0, cw, ch, radius);
+      ctx.clip();
+
+      // 1. Base velvet or piano-gloss obsidian black
+      const bgGrad = ctx.createRadialGradient(cw * 0.5, ch * 0.5, cw * 0.05, cw * 0.5, ch * 0.5, Math.hypot(cw, ch) * 0.62);
+      if (isBlack) {
+        bgGrad.addColorStop(0, "#151720");
+        bgGrad.addColorStop(0.65, "#090a0f");
+        bgGrad.addColorStop(1, "#040508");
+      } else {
+        bgGrad.addColorStop(0, rgbStr([
+          Math.min(255, Math.round(th.backDeep[0] * 1.15 + th.backAccent[0] * 0.28)),
+          Math.min(255, Math.round(th.backDeep[1] * 1.15 + th.backAccent[1] * 0.28)),
+          Math.min(255, Math.round(th.backDeep[2] * 1.15 + th.backAccent[2] * 0.28)),
+        ]));
+        bgGrad.addColorStop(1, rgbStr(th.backDeep.map((v) => Math.round(v * 0.55))));
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      if (isBlack) {
+        const gloss = ctx.createLinearGradient(0, 0, cw, ch);
+        gloss.addColorStop(0, "rgba(255,255,255,0.02)");
+        gloss.addColorStop(0.35, "rgba(220,230,250,0.16)");
+        gloss.addColorStop(0.5, "rgba(255,255,255,0.03)");
+        gloss.addColorStop(0.75, "rgba(210,222,245,0.11)");
+        gloss.addColorStop(1, "rgba(255,255,255,0.02)");
+        ctx.fillStyle = gloss;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      // 2. Crisp vector guilloché diamond lattice & sunburst rays
+      ctx.save();
+      traceRoundedRect(ctx, padPx * 0.85, padPx * 0.85, cw - padPx * 1.7, ch - padPx * 1.7, Math.max(8, radius - padPx * 0.6));
+      ctx.clip();
+
+      const step = Math.max(14, Math.round(cw * 0.068));
+      ctx.strokeStyle = rgbStr(th.backAccent, isBlack ? 0.22 : 0.28);
+      ctx.lineWidth = 1;
+      for (let d = -ch; d < cw + ch; d += step) {
+        ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + ch, ch); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(d, ch); ctx.lineTo(d + ch, 0); ctx.stroke();
+      }
+
+      // 24-ray sunburst & concentric spirograph rings
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.5);
+      ctx.strokeStyle = rgbStr(th.backAccent, isBlack ? 0.16 : 0.22);
+      ctx.lineWidth = 1.4;
+      const maxRay = Math.hypot(cw, ch) * 0.55;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * cw * 0.12, Math.sin(a) * cw * 0.12);
+        ctx.lineTo(Math.cos(a) * maxRay, Math.sin(a) * maxRay);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = rgbStr(th.borderGold, isBlack ? 0.22 : 0.18);
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= 6; k++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, cw * 0.10 * k, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.restore();
+
+      // 3. Tilted UNO Oval Medallion (-16 deg) — sleek metallic grey for Glamour Black
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.5);
+      ctx.rotate((-16 * Math.PI) / 180);
+      const rx = cw * 0.34, ry = ch * 0.19;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+      if (isBlack) {
+        const og = ctx.createLinearGradient(0, -ry, 0, ry);
+        og.addColorStop(0, "#8c93a3");
+        og.addColorStop(0.5, "#676d7c");
+        og.addColorStop(1, "#454a54");
+        ctx.fillStyle = og;
+      } else {
+        const og = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+        og.addColorStop(0, rgbStr([
+          Math.min(255, Math.round(th.backDeep[0] * 0.87 + th.backAccent[0] * 0.52)),
+          Math.min(255, Math.round(th.backDeep[1] * 0.87 + th.backAccent[1] * 0.52)),
+          Math.min(255, Math.round(th.backDeep[2] * 0.87 + th.backAccent[2] * 0.52)),
+        ], 0.94));
+        og.addColorStop(1, rgbStr(th.backDeep.map((v) => Math.round(v * 0.48)), 0.94));
+        ctx.fillStyle = og;
+      }
+      ctx.fill();
+      ctx.strokeStyle = goldStr;
+      ctx.lineWidth = Math.max(3, cw * 0.012);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.89, ry * 0.89, 0, 0, TAU);
+      ctx.strokeStyle = ivoryStr;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Ornate 4-corner star medallions
+      const cOff = padPx * 1.65;
+      const corners = [[cOff, cOff], [cw - cOff, cOff], [cOff, ch - cOff], [cw - cOff, ch - cOff]];
+      const starR = Math.max(5, padPx * 0.42);
+      ctx.save();
+      ctx.fillStyle = ivoryStr;
+      ctx.strokeStyle = goldStr;
+      ctx.lineWidth = 1.2;
+      for (const [cx, cy] of corners) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, starR * 1.15, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - starR);
+        ctx.lineTo(cx + starR * 0.28, cy - starR * 0.28);
+        ctx.lineTo(cx + starR, cy);
+        ctx.lineTo(cx + starR * 0.28, cy + starR * 0.28);
+        ctx.lineTo(cx, cy + starR);
+        ctx.lineTo(cx - starR * 0.28, cy + starR * 0.28);
+        ctx.lineTo(cx - starR, cy);
+        ctx.lineTo(cx - starR * 0.28, cy - starR * 0.28);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 5. Metallic curved outer bezel + inner hairline
+      const bw = Math.max(4, padPx * 0.52);
+      const bGrad = ctx.createLinearGradient(0, 0, cw, ch);
+      bGrad.addColorStop(0, ivoryStr);
+      bGrad.addColorStop(0.35, goldStr);
+      bGrad.addColorStop(0.65, ivoryStr);
+      bGrad.addColorStop(1, goldStr);
+      traceRoundedRect(ctx, bw * 0.5, bw * 0.5, cw - bw, ch - bw, Math.max(4, radius - bw * 0.5));
+      ctx.strokeStyle = bGrad;
+      ctx.lineWidth = bw;
+      ctx.stroke();
+
+      traceRoundedRect(ctx, bw * 1.65, bw * 1.65, cw - bw * 3.3, ch - bw * 3.3, Math.max(4, radius - bw * 1.4));
+      ctx.strokeStyle = ivoryStr;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // 6. Crisp native-res UNO-style bold tilted message
+      const lines = splitUnoLines(state.message);
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.5);
+      ctx.rotate((-11.5 * Math.PI) / 180);
+      let fSize = Math.max(24, Math.round(Math.min(cw, ch) * 0.24));
+      const maxW = cw * 0.72, maxH = ch * 0.36;
+      while (fSize > 14) {
+        ctx.font = `900 ${fSize}px Impact, "Arial Black", "Franklin Gothic Heavy", sans-serif`;
+        const lw = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+        if (lw <= maxW && fSize * 0.96 * lines.length <= maxH) break;
+        fSize -= 2;
+      }
+      ctx.font = `900 ${fSize}px Impact, "Arial Black", "Franklin Gothic Heavy", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+
+      const stroke = Math.max(4, Math.round(fSize * 0.12));
+      const extrude = Math.max(5, Math.round(fSize * 0.13));
+      const lineStep = fSize * 0.96;
+      const yStart = -((lines.length - 1) * lineStep) * 0.5;
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const y = yStart + i * lineStep;
+        ctx.fillStyle = "#08060c";
+        ctx.strokeStyle = "#08060c";
+        ctx.lineWidth = stroke * 1.8;
+        for (let d = extrude; d >= 1; d--) {
+          ctx.strokeText(ln, -d * 0.85, y + d * 0.95);
+          ctx.fillText(ln, -d * 0.85, y + d * 0.95);
+        }
+        ctx.strokeText(ln, 0, y);
+
+        const tGrad = ctx.createLinearGradient(0, y - fSize * 0.48, 0, y + fSize * 0.48);
+        tGrad.addColorStop(0.0, rgbStr(th.unoTop));
+        tGrad.addColorStop(0.24, "#ffffff");
+        tGrad.addColorStop(0.45, rgbStr(th.unoTop));
+        tGrad.addColorStop(1.0, rgbStr(th.unoBot));
+        ctx.fillStyle = tGrad;
+        ctx.fillText(ln, 0, y);
+      }
+      ctx.restore();
+      ctx.restore();
+
+      hdBackCanvas = c;
+    }
+
+    function rebuildHdCardFront() {
+      if (!cardData || !currentSourceImg) return;
+      const { cw, ch, padPx, radius } = getHdCardDims();
+      const pw = cw - 2 * padPx, ph = ch - 2 * padPx;
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+      const th = state.theme;
+      const isBlack = !!th.isGlamourBlack;
+      const rgbStr = (a, alpha = 1) => `rgba(${a[0]},${a[1]},${a[2]},${alpha})`;
+      const goldStr = rgbStr(th.borderGold, 1);
+      const ivoryStr = isBlack ? "#f5f8ff" : "#fff6e0";
+
+      ctx.save();
+      traceRoundedRect(ctx, 0, 0, cw, ch, radius);
+      ctx.clip();
+
+      // Luxury dark velvet mat behind photo
+      const matGrad = ctx.createRadialGradient(cw * 0.5, ch * 0.5, cw * 0.06, cw * 0.5, ch * 0.5, Math.hypot(cw, ch) * 0.6);
+      matGrad.addColorStop(0, rgbStr([
+        Math.min(255, Math.round(th.backDeep[0] * 0.95 + th.backAccent[0] * 0.22)),
+        Math.min(255, Math.round(th.backDeep[1] * 0.95 + th.backAccent[1] * 0.22)),
+        Math.min(255, Math.round(th.backDeep[2] * 0.95 + th.backAccent[2] * 0.22)),
+      ]));
+      matGrad.addColorStop(1, rgbStr(th.backDeep.map((v) => Math.round(v * 0.45))));
+      ctx.fillStyle = matGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Draw full native-resolution photo inside curved inner mat
+      const innerR = Math.max(6, radius - padPx * 0.72);
+      ctx.save();
+      traceRoundedRect(ctx, padPx, padPx, pw, ph, innerR);
+      ctx.clip();
+
+      const photoLayer = document.createElement("canvas");
+      photoLayer.width = pw;
+      photoLayer.height = ph;
+      const pCtx = photoLayer.getContext("2d", { willReadFrequently: true });
+      pCtx.imageSmoothingEnabled = true;
+      pCtx.imageSmoothingQuality = "high";
+      pCtx.drawImage(currentSourceImg, 0, 0, pw, ph);
+
+      if (state.bwPhoto || state.cutoutBg) {
+        const pid = pCtx.getImageData(0, 0, pw, ph);
+        const pd = pid.data;
+        const scw = cardData.cw, sch = cardData.ch;
+        const fg = cardData.fgMask;
+        for (let y = 0; y < ph; y++) {
+          const sy = clamp(Math.floor(((y + padPx) / ch) * sch), 0, sch - 1);
+          for (let x = 0; x < pw; x++) {
+            const p = (y * pw + x) * 4;
+            if (state.bwPhoto) {
+              const lm = (0.299 * pd[p] + 0.587 * pd[p + 1] + 0.114 * pd[p + 2]) / 255;
+              const mono = Math.round(clamp(lm * 0.35 + smoothstep(0.04, 0.96, lm) * 0.65, 0, 1) * 255);
+              pd[p] = mono; pd[p + 1] = mono; pd[p + 2] = mono;
+            }
+            if (state.cutoutBg) {
+              const sx = clamp(Math.floor(((x + padPx) / cw) * scw), 0, scw - 1);
+              pd[p + 3] = Math.round(fg[sy * scw + sx] * 255);
+            }
+          }
+        }
+        pCtx.putImageData(pid, 0, 0);
+      }
+      ctx.drawImage(photoLayer, padPx, padPx);
+      ctx.restore();
+
+      // Inner crisp ivory/gold highlight bevel around photo window
+      traceRoundedRect(ctx, padPx, padPx, pw, ph, innerR);
+      ctx.strokeStyle = ivoryStr;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Outer metallic curved border
+      const bw = Math.max(4, padPx * 0.52);
+      const bGrad = ctx.createLinearGradient(0, 0, cw, ch);
+      bGrad.addColorStop(0, ivoryStr);
+      bGrad.addColorStop(0.35, goldStr);
+      bGrad.addColorStop(0.65, ivoryStr);
+      bGrad.addColorStop(1, goldStr);
+      traceRoundedRect(ctx, bw * 0.5, bw * 0.5, cw - bw, ch - bw, Math.max(4, radius - bw * 0.5));
+      ctx.strokeStyle = bGrad;
+      ctx.lineWidth = bw;
+      ctx.stroke();
+
+      ctx.restore();
+      hdFrontCanvas = c;
+    }
+
+    function rebuildCardBack() {
+      const { cw, ch, radius, bw, outerSdf } = cardData;
+      const th = state.theme;
+      const isBlack = !!th.isGlamourBlack;
+      const cDeep = th.backDeep.map((v) => v / 255);
+      const cAcc = th.backAccent.map((v) => v / 255);
+      const cGold = th.borderGold.map((v) => v / 255);
+      const cIvory = isBlack ? [0.96, 0.98, 1.0] : [1.0, 246 / 255, 224 / 255];
+
+      const back = new Float32Array(cw * ch * 3);
+      const rimMask = new Float32Array(cw * ch);
+      const aspect = cw / Math.max(ch, 1);
+      const ca = Math.cos((-16 * Math.PI) / 180);
+      const sa = Math.sin((-16 * Math.PI) / 180);
+      const inOff = bw * 2.15;
+      const cxC = cw * 0.5 - inOff - radius * 0.32;
+      const cyC = ch * 0.5 - inOff - radius * 0.32;
+
+      for (let y = 0; y < ch; y++) {
+        const v = (y / (ch - 1)) * 2 - 1;
+        const pyAbs = Math.abs(y + 0.5 - ch * 0.5);
+        for (let x = 0; x < cw; x++) {
+          const idx = y * cw + x;
+          const sdf = outerSdf[idx];
+          const u = (x / (cw - 1)) * 2 - 1;
+          const ux = u * aspect;
+          const rad = Math.hypot(ux, v);
+          const ang = Math.atan2(v, ux);
+
+          // 1. Royal velvet base (or piano-gloss obsidian black with liquid-chrome sheen)
+          const rg = Math.exp(-Math.pow(rad / 0.95, 2));
+          let r, g, b;
+          if (isBlack) {
+            const glossWave = Math.exp(-Math.pow((u * 0.85 + v * 0.65 - 0.18) / 0.28, 2)) * 0.24
+                            + Math.exp(-Math.pow((u * 0.85 + v * 0.65 + 0.52) / 0.14, 2)) * 0.14;
+            const shHash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+            const microSparkle = (shHash - Math.floor(shHash)) > 0.992 ? 0.34 : 0.0;
+            const obs = 0.032 + 0.045 * rg + glossWave + microSparkle;
+            r = obs * 0.96;
+            g = obs * 0.98;
+            b = obs * 1.06;
+          } else {
+            r = cDeep[0] * (0.55 + 0.60 * rg) + cAcc[0] * 0.28 * rg;
+            g = cDeep[1] * (0.55 + 0.60 * rg) + cAcc[1] * 0.28 * rg;
+            b = cDeep[2] * (0.55 + 0.60 * rg) + cAcc[2] * 0.28 * rg;
+          }
+
+          // 2. Luxury Guilloché: diamond lattice + 24-ray sunburst + concentric spirograph
+          const g1 = Math.abs(Math.sin(Math.PI * (ux * 10.5 + v * 10.5)));
+          const g2 = Math.abs(Math.sin(Math.PI * (ux * 10.5 - v * 10.5)));
+          const lattice = Math.exp(-Math.pow(Math.min(g1, g2) / 0.14, 2)) * 0.42;
+          const rays = Math.pow(0.5 + 0.5 * Math.cos(24 * ang), 6) * smoothstep(0.18, 0.55, rad) * smoothstep(1.25, 0.48, rad);
+          const spiro = Math.exp(-Math.pow(Math.sin(10 * rad * Math.PI + 0.45 * Math.cos(8 * ang)) / 0.18, 2)) * smoothstep(0.95, 0.25, rad);
+          const pMask = smoothstep(-radius * 0.45, -radius * 0.95, sdf);
+
+          const accW = (isBlack ? (0.28 * lattice + 0.22 * rays) : (0.34 * lattice + 0.26 * rays)) * pMask;
+          const goldW = (isBlack ? (0.24 * spiro + 0.16 * lattice) : (0.20 * spiro + 0.14 * lattice)) * pMask;
+          r += cAcc[0] * accW + cGold[0] * goldW;
+          g += cAcc[1] * accW + cGold[1] * goldW;
+          b += cAcc[2] * accW + cGold[2] * goldW;
+
+          // 3. Tilted UNO Oval Medallion (-16 deg) — sleek metallic grey for Glamour Black
+          const ox = ux * ca - v * sa;
+          const oy = ux * sa + v * ca;
+          const ovalR = Math.hypot(ox / (0.64 * aspect), oy / 0.36);
+          const ovalFill = smoothstep(1.02, 0.94, ovalR);
+          const ovalRim = Math.exp(-Math.pow((ovalR - 0.98) / 0.042, 2));
+          const ovalInnerRim = Math.exp(-Math.pow((ovalR - 0.88) / 0.018, 2));
+
+          if (ovalFill > 0) {
+            let cr, cg, cb;
+            if (isBlack) {
+              // Sleek metallic slate-to-silver grey centre medallion (#4c515c -> #8c93a3)
+              const gyGrad = clamp(0.5 - 0.45 * oy + 0.18 * Math.exp(-Math.pow(ovalR / 0.72, 2)), 0, 1);
+              cr = (76 + (140 - 76) * gyGrad) / 255;
+              cg = (81 + (147 - 81) * gyGrad) / 255;
+              cb = (92 + (163 - 92) * gyGrad) / 255;
+            } else {
+              const coreG = Math.exp(-Math.pow(ovalR / 0.72, 2));
+              cr = cDeep[0] * (0.42 + 0.45 * coreG) + cAcc[0] * 0.52 * coreG;
+              cg = cDeep[1] * (0.42 + 0.45 * coreG) + cAcc[1] * 0.52 * coreG;
+              cb = cDeep[2] * (0.42 + 0.45 * coreG) + cAcc[2] * 0.52 * coreG;
+            }
+            const f = ovalFill * (isBlack ? 0.95 : 0.88);
+            r = r * (1 - f) + cr * f;
+            g = g * (1 - f) + cg * f;
+            b = b * (1 - f) + cb * f;
+          }
+          const orW = (isBlack ? 0.98 : 0.88) * ovalRim + (isBlack ? 0.48 : 0.38) * ovalInnerRim;
+          const oiW = (isBlack ? 0.52 : 0.35) * ovalRim * ovalRim;
+          r += cGold[0] * orW + cIvory[0] * oiW;
+          g += cGold[1] * orW + cIvory[1] * oiW;
+          b += cGold[2] * orW + cIvory[2] * oiW;
+
+          // 4. Ornate 4-corner flourishes (4-point diamond stars + concentric corner arcs)
+          const pxAbs = Math.abs(x + 0.5 - cw * 0.5);
+          const cdist = Math.hypot(pxAbs - cxC, pyAbs - cyC);
+          const cStar = Math.exp(-(Math.pow((pxAbs - cxC) / 1.4, 2) + Math.pow((pyAbs - cyC) / (bw * 1.4), 2)))
+                      + Math.exp(-(Math.pow((pyAbs - cyC) / 1.4, 2) + Math.pow((pxAbs - cxC) / (bw * 1.4), 2)));
+          const cArc = (pxAbs < cxC + bw * 1.6 && pyAbs < cyC + bw * 1.6)
+            ? Math.exp(-Math.pow((cdist - bw * 1.55) / 1.15, 2)) : 0;
+          const orn = clamp(cStar + 0.55 * cArc, 0, 1) * smoothstep(-bw * 0.6, -bw * 1.2, sdf);
+          if (orn > 0.005) {
+            r += orn * (cGold[0] * 0.55 + cIvory[0] * 0.45);
+            g += orn * (cGold[1] * 0.55 + cIvory[1] * 0.45);
+            b += orn * (cGold[2] * 0.55 + cIvory[2] * 0.45);
+          }
+
+          // 5. Double nested metallic gold curved outer bezel
+          const sheen = 0.72 + 0.36 * Math.sin(2.4 * u + 1.8 * v + 0.8);
+          const outerBand = smoothstep(0.6, -1.2, sdf) * smoothstep(-bw - 1.2, -bw + 0.6, sdf);
+          const innerHair = Math.exp(-Math.pow((sdf + bw * 1.85) / 1.05, 2));
+          const outerHi = Math.exp(-Math.pow((sdf + bw * 0.32) / 0.95, 2));
+          if (outerBand > 0.005) {
+            const iw = 0.42 * clamp(sheen - 0.5, 0, 1);
+            const br = (cGold[0] * 0.85 * (1 - iw) + cIvory[0] * iw) * sheen;
+            const bg = (cGold[1] * 0.85 * (1 - iw) + cIvory[1] * iw) * sheen;
+            const bb = (cGold[2] * 0.85 * (1 - iw) + cIvory[2] * iw) * sheen;
+            r = r * (1 - outerBand) + br * outerBand;
+            g = g * (1 - outerBand) + bg * outerBand;
+            b = b * (1 - outerBand) + bb * outerBand;
+          }
+          const hiAdd = innerHair * 0.68 + outerHi * 0.45;
+          r += hiAdd * cIvory[0];
+          g += hiAdd * cIvory[1];
+          b += hiAdd * cIvory[2];
+
+          back[idx * 3] = clamp(r, 0, 1.35);
+          back[idx * 3 + 1] = clamp(g, 0, 1.35);
+          back[idx * 3 + 2] = clamp(b, 0, 1.35);
+          rimMask[idx] = clamp(outerBand + innerHair * 0.8 + ovalRim * 0.85, 0, 1);
+        }
+      }
+
+      // 6. Composite bold tilted UNO-style custom message
+      const uno = renderUnoTextOverlay(cw, ch, state.message, th.unoTop, th.unoBot);
+      for (let i = 0; i < cw * ch; i++) {
+        const a = uno.alp[i];
+        if (a > 0.002) {
+          back[i * 3] = back[i * 3] * (1 - a) + uno.rgb[i * 3] * a;
+          back[i * 3 + 1] = back[i * 3 + 1] * (1 - a) + uno.rgb[i * 3 + 1] * a;
+          back[i * 3 + 2] = back[i * 3 + 2] * (1 - a) + uno.rgb[i * 3 + 2] * a;
+          rimMask[i] = clamp(rimMask[i] + a * 0.65, 0, 1);
+        }
+      }
+
+      backTex = { rgb: back, rim: rimMask, edges: computeSobelEdges(back, cw, ch) };
+    }
+
+    function rebuildCardFront() {
+      const { cw, ch, photoFull, photoWin, fgMask, outerBevel, innerBevel, outerHi } = cardData;
+      const th = state.theme;
+      const cDeep = th.backDeep.map((v) => v / 255);
+      const cAcc = th.backAccent.map((v) => v / 255);
+      const cGold = th.borderGold.map((v) => v / 255);
+      const cIvory = [1.0, 246 / 255, 224 / 255];
+
+      const front = new Float32Array(cw * ch * 3);
+      const rimMask = new Float32Array(cw * ch);
+
+      for (let y = 0; y < ch; y++) {
+        const v = (y / (ch - 1)) * 2 - 1;
+        for (let x = 0; x < cw; x++) {
+          const idx = y * cw + x;
+          const u = (x / (cw - 1)) * 2 - 1;
+          const mg = Math.exp(-(u * u + v * v) * 0.8);
+          const mr = cDeep[0] * (0.45 + 0.50 * mg) + cAcc[0] * 0.22 * mg;
+          const mgc = cDeep[1] * (0.45 + 0.50 * mg) + cAcc[1] * 0.22 * mg;
+          const mb = cDeep[2] * (0.45 + 0.50 * mg) + cAcc[2] * 0.22 * mg;
+
+          let pr = photoFull[idx * 3], pg = photoFull[idx * 3 + 1], pb = photoFull[idx * 3 + 2];
+          if (state.bwPhoto) {
+            const lm = 0.299 * pr + 0.587 * pg + 0.114 * pb;
+            // Crisp editorial monochrome S-curve contrast
+            const mono = clamp(lm * 0.35 + smoothstep(0.04, 0.96, lm) * 0.65, 0, 1);
+            pr = mono; pg = mono; pb = mono;
+          }
+          if (state.cutoutBg) {
+            const fg = fgMask[idx];
+            pr = mr * (1 - fg) + pr * fg;
+            pg = mgc * (1 - fg) + pg * fg;
+            pb = mb * (1 - fg) + pb * fg;
+          }
+
+          const w = photoWin[idx];
+          let r = mr * (1 - w) + pr * w;
+          let g = mgc * (1 - w) + pg * w;
+          let b = mb * (1 - w) + pb * w;
+
+          const ob = outerBevel[idx];
+          if (ob > 0.005) {
+            const sheen = 0.75 + 0.34 * Math.sin(2.4 * u + 1.8 * v + 0.6);
+            const iw = 0.42 * clamp(sheen - 0.5, 0, 1);
+            const br = (cGold[0] * 0.88 * (1 - iw) + cIvory[0] * iw) * sheen;
+            const bg = (cGold[1] * 0.88 * (1 - iw) + cIvory[1] * iw) * sheen;
+            const bb = (cGold[2] * 0.88 * (1 - iw) + cIvory[2] * iw) * sheen;
+            r = r * (1 - ob) + br * ob;
+            g = g * (1 - ob) + bg * ob;
+            b = b * (1 - ob) + bb * ob;
+          }
+          const hiAdd = innerBevel[idx] * 0.72 + outerHi[idx] * 0.48;
+          r += hiAdd * cIvory[0];
+          g += hiAdd * cIvory[1];
+          b += hiAdd * cIvory[2];
+
+          front[idx * 3] = clamp(r, 0, 1.35);
+          front[idx * 3 + 1] = clamp(g, 0, 1.35);
+          front[idx * 3 + 2] = clamp(b, 0, 1.35);
+          rimMask[idx] = clamp(ob + innerBevel[idx] * 0.85, 0, 1);
+        }
+      }
+      frontTex = { rgb: front, rim: rimMask };
+    }
+
+    // =========================================================================
+    // EXACT DOMAIN-WARPED SILK FUMES (160x90 PRECOMPUTED fBm FIELDS)
+    // =========================================================================
+    const SMOKE_W = 160, SMOKE_H = 90;
+    const smN0 = new Float32Array(SMOKE_W * SMOKE_H);
+    const smN1 = new Float32Array(SMOKE_W * SMOKE_H);
+    const smQ1 = new Float32Array(SMOKE_W * SMOKE_H);
+    const smQ2 = new Float32Array(SMOKE_W * SMOKE_H);
+    const smR0 = new Float32Array(SMOKE_W * SMOKE_H);
+    const smR1 = new Float32Array(SMOKE_W * SMOKE_H);
+    const smDens = new Float32Array(SMOKE_W * SMOKE_H);
+    const smTop = new Float32Array(SMOKE_W * SMOKE_H);
+    const smBot = new Float32Array(SMOKE_W * SMOKE_H);
+    const smTint = new Float32Array(SMOKE_W * SMOKE_H);
+    const smDelay = new Float32Array(SMOKE_W * SMOKE_H);
+    const smStrengthBase = new Float32Array(SMOKE_W * SMOKE_H);
+    const smRGB = new Float32Array(SMOKE_W * SMOKE_H * 3);
+
+    function initSmokeNoiseFields() {
+      const aspect = SCENE_W / SCENE_H;
+      let idx = 0;
+      for (let j = 0; j < SMOKE_H; j++) {
+        const y = 0.5 - (j / (SMOKE_H - 1));
+        for (let i = 0; i < SMOKE_W; i++) {
+          const x = -0.5 * aspect + (i / (SMOKE_W - 1)) * aspect;
+          const w1 = fbm(x * 1.4, y * 1.6, 4, 21);
+          const w2 = fbm(x * 1.4 + 5.2, y * 1.6 + 1.3, 4, 23);
+          smN0[idx] = fbm(x * 1.6 + 1.4 * w1, y * 0.8 + 1.2 * w2, 5, 25);
+          smN1[idx] = fbm(x * 2.2 + 1.6 * w2, y * 0.6 - 0.8 * w1, 4, 29);
+          smQ1[idx] = fbm(x * 1.8, y * 2.0, 3, 31) - 0.5;
+          smQ2[idx] = fbm(x * 1.8 + 3.3, y * 2.0, 3, 37) - 0.5;
+          smR0[idx] = fbm(x * 2.6 + 2.0 * w2, y * 2.4, 3, 45);
+          smR1[idx] = fbm(x * 3.2, y * 2.8 + 2.0 * w1, 3, 47);
+          smDens[idx] = smoothstep(0.18, 0.58, fbm(x * 1.0 + 0.6 * w1, y * 0.85, 4, 41));
+          smTop[idx] = 0.30 * smoothstep(0.05, 0.50, y);
+          smBot[idx] = smoothstep(-0.54, -0.20, y);
+          smTint[idx] = smoothstep(0.35, 0.65, fbm(x * 1.8 + 9.0, y * 2.0, 3, 43));
+          smDelay[idx] = 0.65 * clamp(y + 0.5, 0, 1);
+          idx++;
+        }
+      }
+    }
+
+    function rebuildSmokeAura() {
+      const aura = new Float32Array(SMOKE_W * SMOKE_H);
+      const { cw, ch, cardAlpha } = cardData;
+      const x0 = Math.floor((SCENE_W - cw) * 0.5);
+      const y0 = Math.floor((SCENE_H - ch) * 0.5);
+      for (let j = 0; j < SMOKE_H; j++) {
+        const sy = Math.floor((j + 0.5) * SCENE_H / SMOKE_H) - y0;
+        if (sy < 0 || sy >= ch) continue;
+        for (let i = 0; i < SMOKE_W; i++) {
+          const sx = Math.floor((i + 0.5) * SCENE_W / SMOKE_W) - x0;
+          if (sx < 0 || sx >= cw) continue;
+          aura[j * SMOKE_W + i] = cardAlpha[sy * cw + sx];
+        }
+      }
+      const blurred = boxBlur2D(aura, SMOKE_W, SMOKE_H, 9, 2);
+      let maxA = 1e-5;
+      for (let i = 0; i < blurred.length; i++) if (blurred[i] > maxA) maxA = blurred[i];
+      for (let i = 0; i < blurred.length; i++) {
+        const aNorm = Math.sqrt(clamp(blurred[i] / maxA, 0, 1));
+        smStrengthBase[i] = 0.82 * smDens[i] * (1.60 * Math.pow(aNorm, 0.8) * smBot[i] + smTop[i]);
+      }
+    }
+
+    // =========================================================================
+    // SCENE BUFFERS & AMBIENT GLITTER
+    // =========================================================================
+    const sceneRGB = new Float32Array(SCENE_W * SCENE_H * 3);
+    const sceneKind = new Uint8Array(SCENE_W * SCENE_H);
+
+    // Precompute bilinear upsampling lookup from 160x90 smoke -> SCENE_W x SCENE_H
+    const upX0 = new Int32Array(SCENE_W), upX1 = new Int32Array(SCENE_W), upFX = new Float32Array(SCENE_W);
+    const upY0 = new Int32Array(SCENE_H), upY1 = new Int32Array(SCENE_H), upFY = new Float32Array(SCENE_H);
+    for (let x = 0; x < SCENE_W; x++) {
+      const rx = clamp((x + 0.5) * SMOKE_W / SCENE_W - 0.5, 0, SMOKE_W - 1);
+      upX0[x] = Math.min(Math.floor(rx), SMOKE_W - 2);
+      upX1[x] = upX0[x] + 1;
+      upFX[x] = rx - upX0[x];
+    }
+    for (let y = 0; y < SCENE_H; y++) {
+      const ry = clamp((y + 0.5) * SMOKE_H / SCENE_H - 0.5, 0, SMOKE_H - 1);
+      upY0[y] = Math.min(Math.floor(ry), SMOKE_H - 2);
+      upY1[y] = upY0[y] + 1;
+      upFY[y] = ry - upY0[y];
+    }
+
+    const glitter = [];
+    for (let i = 0; i < 85; i++) {
+      glitter.push({
+        x: (0.03 + Math.random() * 0.94) * SCENE_W,
+        y: (0.04 + Math.random() * 0.92) * SCENE_H,
+        ph: Math.random() * TAU,
+        rt: 1 + Math.floor(Math.random() * 3),
+        sz: 3.4 + Math.random() * 4.8,
+      });
+    }
+
+    function drawStarIntoScene(x, y, arm, light, col) {
+      if (light < 0.04 || arm < 0.7) return;
+      const pxK = SCENE_H / 540;
+      const reach = Math.min(20, Math.ceil(1.4 * arm));
+      const l = Math.max(0, Math.floor(x) - reach);
+      const r = Math.min(SCENE_W, Math.floor(x) + reach + 1);
+      const t = Math.max(0, Math.floor(y) - reach);
+      const b = Math.min(SCENE_H, Math.floor(y) + reach + 1);
+      const thin = Math.max(0.6, 0.65 * pxK);
+      const invThin2 = 1 / (thin * thin);
+      const invArm2 = 1 / (0.55 * arm * 0.55 * arm);
+      const invCore2 = 1 / (1.7 * pxK * 1.7 * pxK);
+      const cr = col[0] / 255, cg = col[1] / 255, cb = col[2] / 255;
+
+      for (let yy = t; yy < b; yy++) {
+        const dy = Math.abs(yy + 0.5 - y);
+        const dy2 = dy * dy;
+        const row = yy * SCENE_W;
+        for (let xx = l; xx < r; xx++) {
+          const dx = Math.abs(xx + 0.5 - x);
+          const dx2 = dx * dx;
+          const s = light * (
+            Math.exp(-(dy2 * invThin2 + dx2 * invArm2)) +
+            Math.exp(-(dx2 * invThin2 + dy2 * invArm2)) +
+            0.85 * Math.exp(-(dx2 + dy2) * invCore2)
+          );
+          if (s > 0.02) {
+            const p = row + xx;
+            sceneRGB[p * 3] += s * cr;
+            sceneRGB[p * 3 + 1] += s * cg;
+            sceneRGB[p * 3 + 2] += s * cb;
+            if (s > 0.30) sceneKind[p] = SPARK_M;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDER 3D SCENE INTO SUB-CELL BUFFER (FUMES + 3D CARD + SPARKLES)
+    // =========================================================================
+    function renderScene(seconds) {
+      const th = state.theme;
+      const backHold = state.beforeSpinSec;
+      const sketchEnd = backHold <= 0.05 ? 0 : Math.min(BACK_SKETCH_END, Math.max(0.25, backHold * 0.55));
+      const flipDur = getFlipDuration();
+      const introTotal = backHold + flipDur;
+      const turn = (((seconds - introTotal) / LOOP_SECONDS) % 1 + 1) % 1;
+      const phase = TAU * turn;
+
+      // 1. Evaluate domain-warped silk fumes on 160x90
+      const cP = Math.cos(phase), sP = Math.sin(phase);
+      const pa = th.smokeA.map((v) => v / 255);
+      const pb = th.smokeB.map((v) => v / 255);
+      const pc = th.smokeCrest.map((v) => v / 255);
+
+      for (let i = 0; i < SMOKE_W * SMOKE_H; i++) {
+        const a = TAU * 4.0 * smN0[i] + 1.2 * (smQ1[i] * cP + smQ2[i] * sP) - phase;
+        const b = TAU * 12.0 * smN1[i] + 0.8 * (smQ2[i] * cP - smQ1[i] * sP) - 2.0 * phase;
+        const gateA = smoothstep(0.25, 0.95, 0.5 + 0.5 * Math.cos(TAU * 2.0 * smR0[i] + phase));
+        const gateB = smoothstep(0.25, 0.95, 0.5 + 0.5 * Math.cos(TAU * 2.0 * smR1[i] - phase));
+        const wave = 0.5 + 0.5 * Math.cos(a);
+        const veil = (0.5 + 0.5 * gateA) * smoothstep(0.50, 0.95, wave);
+        const edge = (0.3 + 0.7 * gateA) * Math.exp(-Math.pow((wave - 0.55) / 0.07, 2));
+        let wb = 0.5 + 0.5 * Math.cos(b);
+        wb = wb * wb; wb = wb * wb; wb = wb * wb * (0.5 + 0.5 * Math.cos(b)) * (0.5 + 0.5 * Math.cos(b)); // ^10
+        const wisp = (0.2 + 0.8 * veil) * gateB * wb;
+
+        let str = smStrengthBase[i] * (0.45 * veil + 0.88 * edge + 0.78 * wisp + 0.04);
+        if (seconds < 1.8) str *= smoothstep(0.0, 0.80, seconds - 0.08 - smDelay[i]);
+
+        const tw = smTint[i];
+        const cw = Math.min(0.8 * (edge + wisp), 0.6);
+        const br = pa[0] + (pb[0] - pa[0]) * tw;
+        const bg = pa[1] + (pb[1] - pa[1]) * tw;
+        const bb = pa[2] + (pb[2] - pa[2]) * tw;
+        smRGB[i * 3] = (br + (pc[0] - br) * cw) * str;
+        smRGB[i * 3 + 1] = (bg + (pc[1] - bg) * cw) * str;
+        smRGB[i * 3 + 2] = (bb + (pc[2] - bb) * cw) * str;
+      }
+
+      // Bilinear upsample smoke into sceneRGB & set sceneKind
+      for (let y = 0; y < SCENE_H; y++) {
+        const r0 = upY0[y] * SMOKE_W, r1 = upY1[y] * SMOKE_W;
+        const fy = upFY[y], ify = 1 - fy;
+        const dstRow = y * SCENE_W;
+        for (let x = 0; x < SCENE_W; x++) {
+          const x0 = upX0[x], x1 = upX1[x], fx = upFX[x], ifx = 1 - fx;
+          const i00 = (r0 + x0) * 3, i10 = (r0 + x1) * 3;
+          const i01 = (r1 + x0) * 3, i11 = (r1 + x1) * 3;
+          const rr = (smRGB[i00] * ifx + smRGB[i10] * fx) * ify + (smRGB[i01] * ifx + smRGB[i11] * fx) * fy;
+          const gg = (smRGB[i00 + 1] * ifx + smRGB[i10 + 1] * fx) * ify + (smRGB[i01 + 1] * ifx + smRGB[i11 + 1] * fx) * fy;
+          const bb = (smRGB[i00 + 2] * ifx + smRGB[i10 + 2] * fx) * ify + (smRGB[i01 + 2] * ifx + smRGB[i11 + 2] * fx) * fy;
+          const d = dstRow + x;
+          sceneRGB[d * 3] = rr;
+          sceneRGB[d * 3 + 1] = gg;
+          sceneRGB[d * 3 + 2] = bb;
+          sceneKind[d] = (0.30 * rr + 0.59 * gg + 0.11 * bb) > 0.035 ? SMOKE_M : NONE_M;
+        }
+      }
+
+      // 2. 3D Perspective Card Rotation (exact inverse perspective mapping)
+      const { cw, ch, cardAlpha, revealCoord, spUV } = cardData;
+      const backReveal = sketchEnd <= 0 ? 1.0 : clamp(seconds / sketchEnd, 0, 1);
+      const flipT = smoothstep(backHold, backHold + flipDur, seconds);
+      const totalFlipRad = (2 * state.spins - 1) * Math.PI;
+      const hoverYaw = (5.5 * Math.PI / 180) * Math.sin(phase) * (1 - 0.7 * Math.sin(Math.PI * flipT));
+      const theta = flipT * totalFlipRad + state.manualFlip * Math.PI + hoverYaw;
+      const cosT = Math.cos(theta), sinT = Math.sin(theta);
+      const showingBack = cosT >= 0;
+      const edgeVis = Math.abs(cosT);
+
+      const flipLift = Math.sin(Math.PI * flipT);
+      const breath = 1.0 + 0.008 * Math.sin(phase) + 0.035 * flipLift;
+      const pxK = SCENE_H / 540;
+      const ox = SCENE_W * 0.5 + 2.8 * pxK * Math.sin(phase);
+      const oy = SCENE_H * 0.5 + 1.5 * pxK * Math.sin(2 * phase + 0.5) - 5.5 * pxK * flipLift;
+      const halfW = cw * 0.5 * breath;
+      const halfH = ch * 0.5 * breath;
+      const camD = cw * 3.6;
+
+      // Bounding box from 4 projected corners
+      let minX = SCENE_W, maxX = 0, minY = SCENE_H, maxY = 0;
+      for (const ux of [-1, 1]) {
+        const zc = halfW * ux * sinT;
+        const pcScale = camD / Math.max(camD - zc, 1);
+        const xs = ox + halfW * ux * cosT * pcScale;
+        if (xs < minX) minX = xs;
+        if (xs > maxX) maxX = xs;
+        for (const vy of [-1, 1]) {
+          const ys = oy + halfH * vy * pcScale;
+          if (ys < minY) minY = ys;
+          if (ys > maxY) maxY = ys;
+        }
+      }
+      const l = Math.max(0, Math.floor(minX) - 2);
+      const r = Math.min(SCENE_W, Math.ceil(maxX) + 3);
+      const t = Math.max(0, Math.floor(minY) - 2);
+      const b = Math.min(SCENE_H, Math.ceil(maxY) + 3);
+
+      const cGold = th.borderGold.map((v) => v / 255);
+      const cLine = th.lineGlow.map((v) => v / 255);
+      const cSpark = th.spark.map((v) => v / 255);
+
+      if (edgeVis < 0.065 && t < b) {
+        // Golden edge-on spine glint at 90 deg
+        const spineW = Math.max(2, Math.round(4.0 * pxK));
+        const sl = Math.max(0, Math.round(ox) - (spineW >> 1));
+        const sr = Math.min(SCENE_W, sl + spineW);
+        for (let yy = t; yy < b; yy++) {
+          const sv = ((yy - t) / Math.max(1, b - t - 1)) * 2 - 1;
+          const sh = (0.75 + 0.45 * Math.cos(sv * Math.PI * 0.8)) * smoothstep(1.0, 0.92, Math.abs(sv)) * 1.25;
+          for (let xx = sl; xx < sr; xx++) {
+            const p = yy * SCENE_W + xx;
+            sceneRGB[p * 3] = cGold[0] * sh;
+            sceneRGB[p * 3 + 1] = cGold[1] * sh;
+            sceneRGB[p * 3 + 2] = cGold[2] * sh;
+            sceneKind[p] = RIM_M;
+          }
+        }
+      } else if (l < r && t < b) {
+        const texRGB = showingBack ? backTex.rgb : frontTex.rgb;
+        const texRim = showingBack ? backTex.rim : frontTex.rim;
+        const texEdges = showingBack ? backTex.edges : null;
+        const facing = Math.max(0.32, Math.pow(edgeVis, 0.55));
+        const dirLit = 0.28 + 0.72 * facing;
+        const glintCenter = Math.sin(theta * 2) * 0.85;
+        const sinAbs = Math.abs(sinT);
+        const glintAmp = Math.pow(sinAbs, 1.3) * 0.45;
+        const doSketch = backReveal < 1.0 && showingBack;
+        const drawn = 1.24 * clamp(backReveal / 0.56, 0, 1);
+        const filled = 1.24 * clamp((backReveal - 0.22) / 0.68, 0, 1);
+
+        // Diagonal sweep check
+        let sweepU = -1;
+        if (backReveal >= 0.95 && sinAbs < 0.35) {
+          if (turn >= 0.08 && turn <= 0.18) sweepU = (turn - 0.08) / 0.10;
+          else if (turn >= 0.58 && turn <= 0.68) sweepU = (turn - 0.58) / 0.10;
+        }
+        const leadSign = Math.sign(sinT * (showingBack ? 1 : -1));
+
+        for (let xx = l; xx < r; xx++) {
+          const xRel = xx + 0.5 - ox;
+          let denom = halfW * (camD * cosT + xRel * sinT);
+          if (Math.abs(denom) < 1e-4) denom = denom >= 0 ? 1e-4 : -1e-4;
+          const uCol = (xRel * camD) / denom;
+          if (uCol < -1 || uCol > 1) continue;
+
+          const zCol = halfW * uCol * sinT;
+          const invSy = (camD - zCol) / camD;
+          const uTex = showingBack ? uCol : -uCol;
+          const ix = clamp(Math.floor((uTex * 0.5 + 0.5) * (cw - 1)), 0, cw - 1);
+          const turnGlint = sinAbs > 0.05 ? Math.exp(-Math.pow((uTex - glintCenter) / 0.24, 2)) * glintAmp : 0;
+          const leadEdge = sinAbs > 0.08 ? smoothstep(0.92, 1.0, uCol * leadSign) * 0.55 * sinAbs : 0;
+
+          for (let yy = t; yy < b; yy++) {
+            const vGrid = ((yy + 0.5 - oy) * invSy) / halfH;
+            if (vGrid < -1 || vGrid > 1) continue;
+
+            const iy = clamp(Math.floor((vGrid * 0.5 + 0.5) * (ch - 1)), 0, ch - 1);
+            const ti = iy * cw + ix;
+            const alpBase = cardAlpha[ti];
+            if (alpBase <= 0.01) continue;
+
+            const rim = texRim[ti];
+            const glintScale = turnGlint * (0.45 + 0.55 * rim);
+            let rr = texRGB[ti * 3] * dirLit + glintScale * cSpark[0];
+            let gg = texRGB[ti * 3 + 1] * dirLit + glintScale * cSpark[1];
+            let bb = texRGB[ti * 3 + 2] * dirLit + glintScale * cSpark[2];
+
+            let effAlp = alpBase;
+            let isRim = rim > 0.35;
+
+            if (doSketch) {
+              const rc = revealCoord[ti];
+              const edg = texEdges[ti];
+              const body = smoothstep(filled, filled - 0.16, rc);
+              const line = smoothstep(drawn, drawn - 0.07, rc) * (1 - body) * clamp(edg * 1.4 + rim * 1.1, 0, 1);
+              const head = Math.exp(-Math.pow((rc - drawn + 0.05) / 0.045, 2)) + 0.75 * Math.exp(-Math.pow((rc - filled + 0.09) / 0.055, 2));
+              const sk = 1.35 * line + 0.90 * head * clamp(edg + 0.30 * alpBase, 0, 1);
+              rr = rr * body + sk * cLine[0];
+              gg = gg * body + sk * cLine[1];
+              bb = bb * body + sk * cLine[2];
+              effAlp = alpBase * Math.max(body, 0.65 * line);
+              if (line > 0.25) isRim = true;
+            }
+
+            if (sweepU >= 0 && effAlp > 0.25) {
+              const ln = uTex + 0.55 * vGrid - (-1.65 + 3.30 * sweepU);
+              const band = Math.exp(-Math.pow(ln / 0.085, 2)) + 0.35 * Math.exp(-Math.pow((ln + 0.22) / 0.035, 2));
+              if (band > 0.01) {
+                rr = rr * (1 + 0.45 * band) + 0.26 * band * cSpark[0];
+                gg = gg * (1 + 0.45 * band) + 0.26 * band * cSpark[1];
+                bb = bb * (1 + 0.45 * band) + 0.26 * band * cSpark[2];
+              }
+            }
+
+            if (leadEdge > 0 && effAlp > 0.2) {
+              rr += leadEdge * cGold[0];
+              gg += leadEdge * cGold[1];
+              bb += leadEdge * cGold[2];
+            }
+
+            const p = yy * SCENE_W + xx;
+            const ia = 1 - effAlp;
+            sceneRGB[p * 3] = sceneRGB[p * 3] * ia + rr * effAlp;
+            sceneRGB[p * 3 + 1] = sceneRGB[p * 3 + 1] * ia + gg * effAlp;
+            sceneRGB[p * 3 + 2] = sceneRGB[p * 3 + 2] * ia + bb * effAlp;
+            if (effAlp > 0.22) sceneKind[p] = isRim ? RIM_M : PORTRAIT_M;
+          }
+        }
+      }
+
+      // 3. 3D-projected border sparkles + ambient drifting glitter
+      if (seconds > 1.0 && edgeVis > 0.15) {
+        const spVis = smoothstep(1.0, 2.0, seconds);
+        for (let i = 0; i < spUV.length; i++) {
+          const sp = spUV[i];
+          const pls = Math.pow(0.5 + 0.5 * Math.cos(TAU * (sp.rt * turn + sp.ph)), 7) * spVis;
+          if (pls > 0.08) {
+            const uS = showingBack ? sp.u : -sp.u;
+            const zS = halfW * uS * sinT;
+            const scS = camD / Math.max(camD - zS, 1);
+            const sx = ox + halfW * uS * cosT * scS;
+            const sy = oy + halfH * sp.v * scS;
+            drawStarIntoScene(sx, sy, sp.sz * pxK * (0.45 + 0.55 * pls), 1.65 * pls, th.spark);
+          }
+        }
+      }
+
+      const glVis = smoothstep(0.4, 1.6, seconds);
+      for (let i = 0; i < glitter.length; i++) {
+        const gl = glitter[i];
+        const tw = Math.pow(0.5 + 0.5 * Math.sin(gl.rt * phase + gl.ph), 5) * glVis;
+        if (tw > 0.15) {
+          const gx = gl.x + 9 * pxK * Math.sin(phase + gl.ph);
+          const gy = gl.y + 7 * pxK * Math.cos(phase + 2 * gl.ph);
+          drawStarIntoScene(gx, gy, gl.sz * pxK * tw, 1.2 * tw, th.spark);
+        }
+      }
+
+      let status = "front portrait";
+      if (seconds < sketchEnd) status = "sketching back";
+      else if (seconds < backHold) status = "card back";
+      else if (seconds < backHold + flipDur) status = "spinning";
+      else status = showingBack ? "back side" : "front portrait";
+      return { status, reveal: introTotal > 0 ? clamp(seconds / introTotal, 0, 1) : 1 };
+    }
+
+    // =========================================================================
+    // DUAL PIPELINE: MICRO-ASCII (UINT32 ATLAS) <-> BAYER PIXEL MODE + BLOOM
+    // =========================================================================
+    const mainCanvas = document.getElementById("mainCanvas");
+    mainCanvas.width = OUT_W;
+    mainCanvas.height = OUT_H;
+    const mainCtx = mainCanvas.getContext("2d", { alpha: false });
+    const outImgData = mainCtx.createImageData(OUT_W, OUT_H);
+    const outU32 = new Uint32Array(outImgData.data.buffer);
+
+    const asciiCanvas = document.createElement("canvas");
+    asciiCanvas.width = OUT_W; asciiCanvas.height = OUT_H;
+    const asciiCtx = asciiCanvas.getContext("2d", { alpha: false });
+
+    const pixelCanvas = document.createElement("canvas");
+    pixelCanvas.width = OUT_W; pixelCanvas.height = OUT_H;
+    const pixelCtx = pixelCanvas.getContext("2d", { alpha: false });
+
+    const bloomCanvas = document.createElement("canvas");
+    const BW = Math.round(OUT_W / 6), BH = Math.round(OUT_H / 6);
+    bloomCanvas.width = BW; bloomCanvas.height = BH;
+    const bloomCtx = bloomCanvas.getContext("2d");
+    const bloomImgData = bloomCtx.createImageData(BW, BH);
+
+    const hdSmokeCanvas = document.createElement("canvas");
+    hdSmokeCanvas.width = SMOKE_W; hdSmokeCanvas.height = SMOKE_H;
+    const hdSmokeCtx = hdSmokeCanvas.getContext("2d");
+    const hdSmokeImgData = hdSmokeCtx.createImageData(SMOKE_W, SMOKE_H);
+
+    function exposeTone(r, g, b) {
+      const br = 1.24;
+      r *= br; g *= br; b *= br;
+      const peak = Math.max(r, g, b, 1e-6);
+      const shown = peak > 0.78 ? 1.0 - 0.22 * Math.exp(-(peak - 0.78) / 0.22) : peak;
+      const scale = shown / peak;
+      const soft = (v) => (v > 0.78 ? 1.0 - 0.22 * Math.exp(-(v - 0.78) / 0.22) : v);
+      return [
+        clamp(0.5 * (r * scale + soft(r)), 0, 1),
+        clamp(0.5 * (g * scale + soft(g)), 0, 1),
+        clamp(0.5 * (b * scale + soft(b)), 0, 1),
+      ];
+    }
+
+    function drawHdStar(ctx, x, y, arm, light, col) {
+      if (light < 0.05 || arm < 1) return;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = clamp(light, 0, 1);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, arm * 0.45);
+      g.addColorStop(0, `rgb(${col[0]},${col[1]},${col[2]})`);
+      g.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, arm * 0.45, 0, TAU);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},0.9)`;
+      ctx.lineWidth = Math.max(1.2, arm * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y);
+      ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderHdFrame(seconds) {
+      const th = state.theme;
+      const backHold = state.beforeSpinSec;
+      const sketchEnd = backHold <= 0.05 ? 0 : Math.min(BACK_SKETCH_END, Math.max(0.25, backHold * 0.55));
+      const flipDur = getFlipDuration();
+      const introTotal = backHold + flipDur;
+      const turn = (((seconds - introTotal) / LOOP_SECONDS) % 1 + 1) % 1;
+      const phase = TAU * turn;
+
+      // 1. Evaluate silk fumes & smoothly upscale to native OUT_W x OUT_H
+      const cP = Math.cos(phase), sP = Math.sin(phase);
+      const pa = th.smokeA.map((v) => v / 255);
+      const pb = th.smokeB.map((v) => v / 255);
+      const pc = th.smokeCrest.map((v) => v / 255);
+      const sd = hdSmokeImgData.data;
+
+      for (let i = 0; i < SMOKE_W * SMOKE_H; i++) {
+        const a = TAU * 4.0 * smN0[i] + 1.2 * (smQ1[i] * cP + smQ2[i] * sP) - phase;
+        const b = TAU * 12.0 * smN1[i] + 0.8 * (smQ2[i] * cP - smQ1[i] * sP) - 2.0 * phase;
+        const gateA = smoothstep(0.25, 0.95, 0.5 + 0.5 * Math.cos(TAU * 2.0 * smR0[i] + phase));
+        const gateB = smoothstep(0.25, 0.95, 0.5 + 0.5 * Math.cos(TAU * 2.0 * smR1[i] - phase));
+        const wave = 0.5 + 0.5 * Math.cos(a);
+        const veil = (0.5 + 0.5 * gateA) * smoothstep(0.50, 0.95, wave);
+        const edge = (0.3 + 0.7 * gateA) * Math.exp(-Math.pow((wave - 0.55) / 0.07, 2));
+        const cb0 = 0.5 + 0.5 * Math.cos(b);
+        let wb = cb0 * cb0; wb = wb * wb; wb = wb * wb * cb0 * cb0;
+        const wisp = (0.2 + 0.8 * veil) * gateB * wb;
+
+        let str = smStrengthBase[i] * (0.45 * veil + 0.88 * edge + 0.78 * wisp + 0.04);
+        if (seconds < 1.8) str *= smoothstep(0.0, 0.80, seconds - 0.08 - smDelay[i]);
+
+        const tw = smTint[i];
+        const cwS = Math.min(0.8 * (edge + wisp), 0.6);
+        const br = pa[0] + (pb[0] - pa[0]) * tw;
+        const bg = pa[1] + (pb[1] - pa[1]) * tw;
+        const bb = pa[2] + (pb[2] - pa[2]) * tw;
+        const [er, eg, eb] = exposeTone((br + (pc[0] - br) * cwS) * str, (bg + (pc[1] - bg) * cwS) * str, (bb + (pc[2] - bb) * cwS) * str);
+        sd[i * 4] = clamp(er * 255, 0, 255) | 0;
+        sd[i * 4 + 1] = clamp(eg * 255, 0, 255) | 0;
+        sd[i * 4 + 2] = clamp(eb * 255, 0, 255) | 0;
+        sd[i * 4 + 3] = 255;
+      }
+      hdSmokeCtx.putImageData(hdSmokeImgData, 0, 0);
+
+      mainCtx.fillStyle = "#030205";
+      mainCtx.fillRect(0, 0, OUT_W, OUT_H);
+      mainCtx.save();
+      mainCtx.imageSmoothingEnabled = true;
+      mainCtx.imageSmoothingQuality = "high";
+      mainCtx.drawImage(hdSmokeCanvas, 0, 0, OUT_W, OUT_H);
+      mainCtx.restore();
+
+      // 2. 3D Perspective Card Rotation (native high-resolution strips)
+      const backReveal = sketchEnd <= 0 ? 1.0 : clamp(seconds / sketchEnd, 0, 1);
+      const flipT = smoothstep(backHold, backHold + flipDur, seconds);
+      const totalFlipRad = (2 * state.spins - 1) * Math.PI;
+      const hoverYaw = (5.5 * Math.PI / 180) * Math.sin(phase) * (1 - 0.7 * Math.sin(Math.PI * flipT));
+      const theta = flipT * totalFlipRad + state.manualFlip * Math.PI + hoverYaw;
+      const cosT = Math.cos(theta), sinT = Math.sin(theta);
+      const showingBack = cosT >= 0;
+      const edgeVis = Math.abs(cosT);
+
+      const src = showingBack ? hdBackCanvas : hdFrontCanvas;
+      const cw = src.width, ch = src.height;
+      const flipLift = Math.sin(Math.PI * flipT);
+      const breath = 1.0 + 0.008 * Math.sin(phase) + 0.035 * flipLift;
+      const pxK = OUT_H / 540;
+      const ox = OUT_W * 0.5 + 2.8 * pxK * Math.sin(phase);
+      const oy = OUT_H * 0.5 + 1.5 * pxK * Math.sin(2 * phase + 0.5) - 5.5 * pxK * flipLift;
+      const halfW = cw * 0.5 * breath;
+      const halfH = ch * 0.5 * breath;
+      const camD = cw * 3.6;
+
+      // Soft ambient aura glow behind the card
+      mainCtx.save();
+      const auraG = mainCtx.createRadialGradient(ox, oy, halfW * 0.25, ox, oy, Math.max(halfW, halfH) * 1.15);
+      auraG.addColorStop(0, `rgba(${th.backAccent[0]},${th.backAccent[1]},${th.backAccent[2]},0.22)`);
+      auraG.addColorStop(1, "rgba(0,0,0,0)");
+      mainCtx.fillStyle = auraG;
+      mainCtx.fillRect(0, 0, OUT_W, OUT_H);
+      mainCtx.restore();
+
+      if (edgeVis < 0.055) {
+        // Metallic edge-on spine glint at 90 deg
+        const spW = Math.max(4, Math.round(5.5 * pxK));
+        const spG = mainCtx.createLinearGradient(0, oy - halfH, 0, oy + halfH);
+        spG.addColorStop(0, `rgba(${th.borderGold[0]},${th.borderGold[1]},${th.borderGold[2]},0)`);
+        spG.addColorStop(0.5, `rgb(${th.borderGold[0]},${th.borderGold[1]},${th.borderGold[2]})`);
+        spG.addColorStop(1, `rgba(${th.borderGold[0]},${th.borderGold[1]},${th.borderGold[2]},0)`);
+        mainCtx.fillStyle = spG;
+        mainCtx.fillRect(ox - spW * 0.5, oy - halfH, spW, halfH * 2);
+      } else {
+        const revealAlpha = showingBack ? smoothstep(0.0, 1.0, backReveal) : 1.0;
+        const strips = Math.min(220, Math.max(90, Math.round(cw * 0.45)));
+        const facing = Math.max(0.38, Math.pow(edgeVis, 0.5));
+        const sinAbs = Math.abs(sinT);
+        const glintCenter = Math.sin(theta * 2) * 0.85;
+
+        mainCtx.save();
+        mainCtx.globalAlpha = revealAlpha;
+        mainCtx.imageSmoothingEnabled = true;
+        mainCtx.imageSmoothingQuality = "high";
+
+        for (let i = 0; i < strips; i++) {
+          const u0 = -1 + (2 * i) / strips;
+          const u1 = -1 + (2 * (i + 1)) / strips;
+          const um = (u0 + u1) * 0.5;
+          const z0 = halfW * u0 * sinT, z1 = halfW * u1 * sinT, zm = halfW * um * sinT;
+          const p0 = camD / Math.max(camD - z0, 1);
+          const p1 = camD / Math.max(camD - z1, 1);
+          const pm = camD / Math.max(camD - zm, 1);
+
+          const x0 = ox + halfW * u0 * cosT * p0;
+          const x1 = ox + halfW * u1 * cosT * p1;
+          const dx = Math.min(x0, x1);
+          const dw = Math.abs(x1 - x0) + 0.9;
+          const dh = halfH * 2 * pm;
+          const dy = oy - dh * 0.5;
+
+          const uTex = showingBack ? um : -um;
+          const sx = clamp((uTex * 0.5 + 0.5) * cw - (cw / strips) * 0.5, 0, cw - 1);
+          const sw = Math.max(1, cw / strips);
+          mainCtx.drawImage(src, sx, 0, sw, ch, dx, dy, dw, dh);
+
+          // Subtle 3D shading when turning away from camera
+          if (facing < 0.98) {
+            mainCtx.fillStyle = `rgba(3, 2, 5, ${(1 - facing) * 0.55})`;
+            mainCtx.fillRect(dx, dy, dw, dh);
+          }
+          // Specular turning glint
+          if (sinAbs > 0.08) {
+            const gAmt = Math.exp(-Math.pow((uTex - glintCenter) / 0.24, 2)) * Math.pow(sinAbs, 1.3) * 0.34;
+            if (gAmt > 0.015) {
+              mainCtx.fillStyle = `rgba(${th.spark[0]},${th.spark[1]},${th.spark[2]},${gAmt.toFixed(3)})`;
+              mainCtx.fillRect(dx, dy, dw, dh);
+            }
+          }
+        }
+        mainCtx.restore();
+      }
+
+      // 3. 3D-projected border sparkles + drifting ambient glitter
+      if (seconds > 0.8 && edgeVis > 0.15) {
+        const spVis = smoothstep(0.8, 1.8, seconds);
+        for (const sp of cardData.spUV) {
+          const pls = Math.pow(0.5 + 0.5 * Math.cos(TAU * (sp.rt * turn + sp.ph)), 7) * spVis;
+          if (pls > 0.12) {
+            const uS = showingBack ? sp.u : -sp.u;
+            const zS = halfW * uS * sinT;
+            const scS = camD / Math.max(camD - zS, 1);
+            const sx = ox + halfW * uS * cosT * scS;
+            const sy = oy + halfH * sp.v * scS;
+            drawHdStar(mainCtx, sx, sy, sp.sz * pxK * (0.55 + 0.55 * pls), pls, th.spark);
+          }
+        }
+      }
+
+      const glVis = smoothstep(0.4, 1.6, seconds);
+      for (const gl of glitter) {
+        const tw = Math.pow(0.5 + 0.5 * Math.sin(gl.rt * phase + gl.ph), 5) * glVis;
+        if (tw > 0.16) {
+          const gx = (gl.x / SCENE_W) * OUT_W + 14 * pxK * Math.sin(phase + gl.ph);
+          const gy = (gl.y / SCENE_H) * OUT_H + 10 * pxK * Math.cos(phase + 2 * gl.ph);
+          drawHdStar(mainCtx, gx, gy, gl.sz * pxK * tw * 1.1, tw * 0.85, th.spark);
+        }
+      }
+
+      let status = "front portrait";
+      if (seconds < sketchEnd) status = "revealing back";
+      else if (seconds < backHold) status = "card back";
+      else if (seconds < backHold + flipDur) status = "spinning";
+      else status = showingBack ? "back side" : "front portrait";
+      const reveal = introTotal > 0 ? clamp(seconds / introTotal, 0, 1) : 1;
+      hudMeta.textContent = `${state.theme.name.toUpperCase()} · ORIGINAL HD · ${status} · reveal ${Math.round(reveal * 100)}% · ${OUT_W}x${OUT_H}`;
+    }
+
+    function buildBloomCanvas(breath) {
+      const bd = bloomImgData.data;
+      let p = 0;
+      for (let y = 0; y < BH; y++) {
+        const sy = Math.floor((y + 0.5) * SCENE_H / BH);
+        for (let x = 0; x < BW; x++) {
+          const sx = Math.floor((x + 0.5) * SCENE_W / BW);
+          const si = (sy * SCENE_W + sx) * 3;
+          const r = Math.min(sceneRGB[si], 1.25);
+          const g = Math.min(sceneRGB[si + 1], 1.25);
+          const b = Math.min(sceneRGB[si + 2], 1.25);
+          const peak = Math.max(r, g, b);
+          const w = clamp((peak - 0.38) / 0.62, 0, 1) * breath;
+          bd[p++] = clamp(r * w * 255, 0, 255) | 0;
+          bd[p++] = clamp(g * w * 255, 0, 255) | 0;
+          bd[p++] = clamp(b * w * 255, 0, 255) | 0;
+          bd[p++] = 255;
+        }
+      }
+      bloomCtx.putImageData(bloomImgData, 0, 0);
+      bloomCtx.save();
+      bloomCtx.filter = "blur(5px)";
+      bloomCtx.drawImage(bloomCanvas, 0, 0);
+      bloomCtx.restore();
+    }
+
+    function renderAsciiToCanvas() {
+      // Clear background rgb(3, 2, 5) in little-endian ABGR
+      outU32.fill(0xff050203);
+      let activeGlyphs = 0;
+      const cellFill = 0.46;
+      const subLuma = new Float32Array(6);
+      const subR = new Float32Array(6);
+      const subG = new Float32Array(6);
+      const subB = new Float32Array(6);
+
+      for (let r = 0; r < ROWS; r++) {
+        const sy0 = r * SUB_Y;
+        const oy0 = r * CELL_H;
+        for (let c = 0; c < COLS; c++) {
+          const sx0 = c * SUB_X;
+          let mr = 0, mg = 0, mb = 0;
+          let maxKind = 0;
+          let loL = 1e9, hiL = -1e9;
+
+          let k = 0;
+          for (let dy = 0; dy < SUB_Y; dy++) {
+            const sRow = (sy0 + dy) * SCENE_W + sx0;
+            for (let dx = 0; dx < SUB_X; dx++) {
+              const si = sRow + dx;
+              const cr = sceneRGB[si * 3], cg = sceneRGB[si * 3 + 1], cb = sceneRGB[si * 3 + 2];
+              subR[k] = cr; subG[k] = cg; subB[k] = cb;
+              mr += cr; mg += cg; mb += cb;
+              const lm = 0.30 * cr + 0.59 * cg + 0.11 * cb;
+              subLuma[k] = lm;
+              if (lm < loL) loL = lm;
+              if (lm > hiL) hiL = lm;
+              const kd = sceneKind[si];
+              if (kd > maxKind) maxKind = kd;
+              k++;
+            }
+          }
+
+          mr /= 6; mg /= 6; mb /= 6;
+          if (Math.max(mr, mg, mb) < 0.024) continue;
+          activeGlyphs++;
+
+          let chCode = letterGrid[maxKind * ROWS * COLS + r * COLS + c];
+          let fr, fg, fb, br, bg, bb;
+
+          // High-contrast sub-cell edge-orientation character matching (exact pics.py logic)
+          const contrast = hiL - loL;
+          if (contrast > Math.max(0.060, 0.22 * hiL)) {
+            let sMean = 0;
+            const invC = 1 / Math.max(contrast, 1e-5);
+            const share = new Float32Array(6);
+            for (let i = 0; i < 6; i++) {
+              share[i] = (subLuma[i] - loL) * invC;
+              sMean += share[i];
+            }
+            sMean /= 6;
+
+            if (maxKind !== SPARK_M && maxKind !== SMOKE_M) {
+              let bestDot = -1e9, bestE = 0;
+              for (let e = 0; e < edgeCodes.length; e++) {
+                const off = e * 6;
+                const dot =
+                  (share[0] - sMean) * edgeShapes[off] +
+                  (share[1] - sMean) * edgeShapes[off + 1] +
+                  (share[2] - sMean) * edgeShapes[off + 2] +
+                  (share[3] - sMean) * edgeShapes[off + 3] +
+                  (share[4] - sMean) * edgeShapes[off + 4] +
+                  (share[5] - sMean) * edgeShapes[off + 5];
+                if (dot > bestDot) { bestDot = dot; bestE = e; }
+              }
+              chCode = edgeCodes[bestE];
+            }
+
+            let bR = 0, bG = 0, bB = 0, bW = 1e-5;
+            let dR = 0, dG = 0, dB = 0, dW = 1e-5;
+            for (let i = 0; i < 6; i++) {
+              const w1 = share[i] * share[i];
+              const w2 = (1 - share[i]) * (1 - share[i]);
+              bR += subR[i] * w1; bG += subG[i] * w1; bB += subB[i] * w1; bW += w1;
+              dR += subR[i] * w2; dG += subG[i] * w2; dB += subB[i] * w2; dW += w2;
+            }
+            [fr, fg, fb] = exposeTone((bR / bW) * 1.12, (bG / bW) * 1.12, (bB / bW) * 1.12);
+            const dr0 = dR / dW, dg0 = dG / dW, db0 = dB / dW;
+            [br, bg, bb] = exposeTone(dr0 + (mr - dr0) * 0.34, dg0 + (mg - dg0) * 0.34, db0 + (mb - db0) * 0.34);
+            br *= cellFill; bg *= cellFill; bb *= cellFill;
+          } else {
+            [fr, fg, fb] = exposeTone(mr, mg, mb);
+            br = fr * cellFill; bg = fg * cellFill; bb = fb * cellFill;
+          }
+
+          // Blit pre-rendered glyph bitmap mask directly into Uint32Array
+          const mask = glyphMasks[chCode];
+          const ox0 = c * CELL_W;
+          let mi = 0;
+          for (let gy = 0; gy < CELL_H; gy++) {
+            const dstRow = (oy0 + gy) * OUT_W + ox0;
+            for (let gx = 0; gx < CELL_W; gx++) {
+              const ink = mask[mi++] / 255;
+              const iInk = 1 - ink;
+              const R = Math.min(255, ((fr * ink + br * iInk) * 255) | 0);
+              const G = Math.min(255, ((fg * ink + bg * iInk) * 255) | 0);
+              const B = Math.min(255, ((fb * ink + bb * iInk) * 255) | 0);
+              outU32[dstRow + gx] = 0xff000000 | (B << 16) | (G << 8) | R;
+            }
+          }
+        }
+      }
+      asciiCtx.putImageData(outImgData, 0, 0);
+      return activeGlyphs;
+    }
+
+    function renderPixelToCanvas() {
+      const pSize = state.pixelSize;
+      const pCols = Math.max(20, Math.floor(OUT_W / pSize));
+      const pRows = Math.max(12, Math.floor(OUT_H / pSize));
+      const levels = 14;
+
+      const sm = document.createElement("canvas");
+      sm.width = pCols; sm.height = pRows;
+      const sctx = sm.getContext("2d");
+      const id = sctx.createImageData(pCols, pRows);
+      const d = id.data;
+      let count = 0;
+
+      for (let y = 0; y < pRows; y++) {
+        const sy0 = Math.floor(y * SCENE_H / pRows);
+        const sy1 = Math.max(sy0 + 1, Math.floor((y + 1) * SCENE_H / pRows));
+        const bRow = BAYER4[y & 3];
+        for (let x = 0; x < pCols; x++) {
+          const sx0 = Math.floor(x * SCENE_W / pCols);
+          const sx1 = Math.max(sx0 + 1, Math.floor((x + 1) * SCENE_W / pCols));
+          let sr = 0, sg = 0, sb = 0, n = 0;
+          for (let yy = sy0; yy < sy1; yy++) {
+            for (let xx = sx0; xx < sx1; xx++) {
+              const si = (yy * SCENE_W + xx) * 3;
+              sr += sceneRGB[si]; sg += sceneRGB[si + 1]; sb += sceneRGB[si + 2];
+              n++;
+            }
+          }
+          let [r, g, b] = exposeTone(sr / n, sg / n, sb / n);
+          const lum = 0.30 * r + 0.59 * g + 0.11 * b;
+          r = clamp(lum + (r - lum) * 1.12, 0, 1);
+          g = clamp(lum + (g - lum) * 1.12, 0, 1);
+          b = clamp(lum + (b - lum) * 1.12, 0, 1);
+
+          const bayer = (bRow[x & 3] - 0.5) / levels;
+          const p = (y * pCols + x) * 4;
+          if (Math.max(r, g, b) < 0.024) {
+            d[p] = 3; d[p + 1] = 2; d[p + 2] = 5; d[p + 3] = 255;
+          } else {
+            count++;
+            d[p] = clamp(Math.round((r + bayer) * levels) / levels * 255, 0, 255) | 0;
+            d[p + 1] = clamp(Math.round((g + bayer) * levels) / levels * 255, 0, 255) | 0;
+            d[p + 2] = clamp(Math.round((b + bayer) * levels) / levels * 255, 0, 255) | 0;
+            d[p + 3] = 255;
+          }
+        }
+      }
+      sctx.putImageData(id, 0, 0);
+
+      pixelCtx.fillStyle = "#030205";
+      pixelCtx.fillRect(0, 0, OUT_W, OUT_H);
+      pixelCtx.imageSmoothingEnabled = false;
+      pixelCtx.drawImage(sm, 0, 0, OUT_W, OUT_H);
+
+      // Aligned retro micro-seams
+      const stepX = OUT_W / pCols, stepY = OUT_H / pRows;
+      if (stepX >= 5) {
+        pixelCtx.fillStyle = "rgba(0, 0, 0, 0.22)";
+        for (let x = 1; x < pCols; x++) pixelCtx.fillRect(Math.round(x * stepX), 0, 1, OUT_H);
+        for (let y = 1; y < pRows; y++) pixelCtx.fillRect(0, Math.round(y * stepY), OUT_W, 1);
+      }
+      return { count, pCols, pRows };
+    }
+
+    function compositeFrame(seconds) {
+      if (state.renderMode === "hd") {
+        renderHdFrame(seconds);
+        return;
+      }
+      const { status, reveal } = renderScene(seconds);
+      const breath = 1.0 + 0.14 * Math.sin(TAU * (seconds - state.beforeSpinSec) / LOOP_SECONDS);
+      buildBloomCanvas(breath);
+
+      mainCtx.fillStyle = "#030205";
+      mainCtx.fillRect(0, 0, OUT_W, OUT_H);
+      mainCtx.save();
+      mainCtx.imageSmoothingEnabled = true;
+      mainCtx.globalAlpha = 0.72;
+      mainCtx.drawImage(bloomCanvas, 0, 0, OUT_W, OUT_H);
+      mainCtx.restore();
+
+      let unitStr = "";
+      if (state.pixelMix < 0.995) {
+        const glyphs = renderAsciiToCanvas();
+        unitStr = `glyphs ${glyphs.toLocaleString()}`;
+        mainCtx.save();
+        mainCtx.globalCompositeOperation = "lighten";
+        mainCtx.drawImage(asciiCanvas, 0, 0);
+        if (state.pixelMix > 0.005) {
+          const pInfo = renderPixelToCanvas();
+          mainCtx.globalCompositeOperation = "source-over";
+          mainCtx.globalAlpha = state.pixelMix;
+          mainCtx.drawImage(pixelCanvas, 0, 0);
+          if (state.pixelMix >= 0.5) unitStr = `pixels ${pInfo.pCols}x${pInfo.pRows}`;
+        }
+        mainCtx.restore();
+      } else {
+        const pInfo = renderPixelToCanvas();
+        unitStr = `pixels ${pInfo.pCols}x${pInfo.pRows}`;
+        mainCtx.save();
+        mainCtx.globalCompositeOperation = "lighten";
+        mainCtx.drawImage(pixelCanvas, 0, 0);
+        mainCtx.restore();
+      }
+
+      const modeLabel = state.pixelMix >= 0.5 ? "PIXEL MODE" : "HI-RES ASCII";
+      hudMeta.textContent = `${state.theme.name.toUpperCase()} · ${modeLabel} · ${status} · reveal ${Math.round(reveal * 100)}% · ${unitStr}`;
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    function tick(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+
+      if (state.isRecording) {
+        state.seconds = (performance.now() - state.recStartMs) / 1000;
+        const pct = Math.min(100, Math.round((state.seconds / state.recDuration) * 100));
+        recProgressBar.style.width = `${pct}%`;
+        recBadgeText.textContent = `REC ${pct}%`;
+      } else {
+        if (!state.paused) state.seconds += dt;
+        // Smooth cross-morph when toggling Pixel/ASCII
+        const targetMix = state.pixelMode ? 1.0 : 0.0;
+        if (Math.abs(state.pixelMix - targetMix) > 1e-3) {
+          state.pixelMix += Math.sign(targetMix - state.pixelMix) * Math.min(Math.abs(targetMix - state.pixelMix), dt * 3.2);
+        }
+        // Smooth manual 3D card flip
+        if (Math.abs(state.manualFlip - state.targetFlip) > 1e-3) {
+          const diff = state.targetFlip - state.manualFlip;
+          state.manualFlip += Math.sign(diff) * Math.min(Math.abs(diff), dt * 1.15);
+        }
+      }
+
+      compositeFrame(state.seconds);
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // IN-BROWSER VIDEO RECORDER (MP4 / WebM) & SNAPSHOT PNG
+    // =========================================================================
+    function pickBestVideoMime() {
+      const list = [
+        { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
+        { mime: "video/mp4", ext: "mp4" },
+        { mime: "video/webm;codecs=vp9", ext: "webm" },
+        { mime: "video/webm;codecs=vp8", ext: "webm" },
+        { mime: "video/webm", ext: "webm" },
+      ];
+      if (typeof MediaRecorder === "undefined") return null;
+      for (const item of list) {
+        if (MediaRecorder.isTypeSupported(item.mime)) return item;
+      }
+      return { mime: "", ext: "webm" };
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function startRecording() {
+      if (state.isRecording) return;
+      const fmt = pickBestVideoMime();
+      if (!fmt || !mainCanvas.captureStream) {
+        showToast("Video recording not supported in this browser. Try Chrome, Edge, or Safari 16+.");
+        return;
+      }
+
+      state.isRecording = true;
+      state.paused = false;
+      state.seconds = 0;
+      state.manualFlip = 0;
+      state.targetFlip = 0;
+      state.pixelMix = state.pixelMode ? 1.0 : 0.0;
+      state.recDuration = getVideoDuration();
+      state.recStartMs = performance.now();
+
+      btnDownloadVideo.disabled = true;
+      btnDownloadText.textContent = "Recording Video...";
+      recProgressWrap.classList.remove("hidden");
+      recBadge.classList.remove("hidden");
+      recProgressBar.style.width = "0%";
+
+      const stream = mainCanvas.captureStream(30);
+      const opts = { videoBitsPerSecond: 7000000 };
+      if (fmt.mime) opts.mimeType = fmt.mime;
+
+      let rec;
+      try { rec = new MediaRecorder(stream, opts); } catch { rec = new MediaRecorder(stream); }
+      state.recorder = rec;
+      const chunks = [];
+      let cancelled = false;
+
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        state.isRecording = false;
+        state.recorder = null;
+        btnDownloadVideo.disabled = false;
+        btnDownloadText.textContent = "Download Card Video";
+        recProgressWrap.classList.add("hidden");
+        recBadge.classList.add("hidden");
+        if (!cancelled && chunks.length) {
+          const blob = new Blob(chunks, { type: fmt.mime || "video/webm" });
+          const outName = `pixelate-card.${fmt.ext}`;
+          downloadBlob(blob, outName);
+          showToast(`Downloaded ${outName}`);
+        }
+      };
+
+      btnCancelRec.onclick = () => {
+        cancelled = true;
+        if (rec.state === "recording") rec.stop();
+        showToast("Recording cancelled");
+      };
+
+      rec.start(100);
+      setTimeout(() => {
+        if (rec.state === "recording") rec.stop();
+      }, state.recDuration * 1000 + 200);
+    }
+
+    // =========================================================================
+    // UI WIRING & KEYBOARD SHORTCUTS
+    // =========================================================================
+    const hudMeta = document.getElementById("hudMeta");
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const thumbIcon = document.getElementById("thumbIcon");
+    const thumbImg = document.getElementById("thumbImg");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const btnResetDemo = document.getElementById("btnResetDemo");
+    const messageInput = document.getElementById("messageInput");
+    const wordCountBadge = document.getElementById("wordCountBadge");
+    const colorTextInput = document.getElementById("colorTextInput");
+    const colorPicker = document.getElementById("colorPicker");
+    const colorNameLabel = document.getElementById("colorNameLabel");
+    const btnModeAscii = document.getElementById("btnModeAscii");
+    const btnModePixel = document.getElementById("btnModePixel");
+    const btnModeHD = document.getElementById("btnModeHD");
+    const btnPhotoColor = document.getElementById("btnPhotoColor");
+    const btnPhotoBW = document.getElementById("btnPhotoBW");
+    const pixelSizeWrap = document.getElementById("pixelSizeWrap");
+    const pixelSizeSlider = document.getElementById("pixelSizeSlider");
+    const pixelSizeLabel = document.getElementById("pixelSizeLabel");
+    const asciiWordWrap = document.getElementById("asciiWordWrap");
+    const asciiWordInput = document.getElementById("asciiWordInput");
+    const chkCutout = document.getElementById("chkCutout");
+    const spinsSlider = document.getElementById("spinsSlider");
+    const spinsLabel = document.getElementById("spinsLabel");
+    const btnSpinMinus = document.getElementById("btnSpinMinus");
+    const btnSpinPlus = document.getElementById("btnSpinPlus");
+    const beforeSpinInput = document.getElementById("beforeSpinInput");
+    const afterSpinInput = document.getElementById("afterSpinInput");
+    const btnDownloadVideo = document.getElementById("btnDownloadVideo");
+    const btnDownloadText = document.getElementById("btnDownloadText");
+    const recProgressWrap = document.getElementById("recProgressWrap");
+    const recProgressBar = document.getElementById("recProgressBar");
+    const btnCancelRec = document.getElementById("btnCancelRec");
+    const recBadge = document.getElementById("recBadge");
+    const recBadgeText = document.getElementById("recBadgeText");
+    const btnSnapshot = document.getElementById("btnSnapshot");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3000);
+    }
+
+    function applyTheme(themeObj, activePresetIdx = -1) {
+      state.theme = themeObj;
+      const acc = `rgb(${themeObj.backAccent[0]},${themeObj.backAccent[1]},${themeObj.backAccent[2]})`;
+      const gold = `rgb(${themeObj.borderGold[0]},${themeObj.borderGold[1]},${themeObj.borderGold[2]})`;
+      document.documentElement.style.setProperty("--accent", acc);
+      document.documentElement.style.setProperty("--accent-gold", gold);
+      document.documentElement.style.setProperty("--accent-glow", `rgba(${themeObj.backAccent[0]},${themeObj.backAccent[1]},${themeObj.backAccent[2]},0.38)`);
+      document.documentElement.style.setProperty("--accent-soft", `rgba(${themeObj.backAccent[0]},${themeObj.backAccent[1]},${themeObj.backAccent[2]},0.14)`);
+      colorPicker.value = rgbToHex(themeObj.backAccent);
+      colorNameLabel.textContent = themeObj.name;
+
+      document.querySelectorAll(".preset-btn").forEach((b, i) => {
+        b.classList.toggle("border-white/30", i === activePresetIdx);
+        b.classList.toggle("bg-white/12", i === activePresetIdx);
+      });
+
+      if (cardData) {
+        rebuildCardBack();
+        rebuildCardFront();
+        rebuildHdCardBack();
+        rebuildHdCardFront();
+      }
+    }
+
+    function setMode(mode) {
+      state.renderMode = mode;
+      state.pixelMode = mode === "pixel";
+      if (mode === "hd") state.pixelMix = 0.0;
+      const activeCls = "py-2 px-1 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow";
+      const idleCls = "py-2 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white";
+      btnModeAscii.className = mode === "ascii" ? activeCls : idleCls;
+      btnModePixel.className = mode === "pixel" ? activeCls : idleCls;
+      btnModeHD.className = mode === "hd" ? activeCls : idleCls;
+      pixelSizeWrap.classList.toggle("hidden", mode !== "pixel");
+      asciiWordWrap.classList.toggle("hidden", mode !== "ascii");
+    }
+
+    function setPhotoBW(isBW) {
+      state.bwPhoto = isBW;
+      btnPhotoColor.className = !isBW
+        ? "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow"
+        : "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white";
+      btnPhotoBW.className = isBW
+        ? "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition bg-white/15 text-white shadow"
+        : "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white";
+      if (cardData) {
+        rebuildCardFront();
+        rebuildHdCardFront();
+      }
+    }
+
+    asciiWordInput.addEventListener("input", () => {
+      const raw = asciiWordInput.value.trim();
+      const word = raw || "pixelatecardglow";
+      WORD_SETS[PORTRAIT_M] = word;
+      let changed = false;
+      for (const ch of word) {
+        if (!atlasChars.includes(ch)) {
+          atlasChars.push(ch);
+          changed = true;
+        }
+      }
+      if (changed) {
+        glyphMasks.length = 0;
+        buildGlyphAtlas();
+      }
+      buildLetterGrid();
+    });
+
+    function setSpins(n) {
+      state.spins = clamp(Math.round(n), 1, 6);
+      spinsSlider.value = String(state.spins);
+      spinsLabel.textContent = state.spins === 1 ? "1 Spin" : `${state.spins} Spins`;
+    }
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("Please select a valid image file (JPG, PNG, WebP).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.uploadedImg = img;
+          state.fileName = file.name.replace(/\.[^.]+$/, "") || "pixelate-card";
+          fileNameLabel.textContent = file.name;
+          thumbImg.src = ev.target.result;
+          thumbImg.classList.remove("hidden");
+          thumbIcon.classList.add("hidden");
+          btnResetDemo.classList.remove("hidden");
+          buildCardGeometryFromImage(img);
+          state.seconds = 0;
+          state.manualFlip = 0;
+          state.targetFlip = 0;
+          showToast("Photo loaded into 3D card!");
+        };
+        img.onerror = () => showToast("Could not read that image. Try another file.");
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Upload & drag-and-drop
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+      fileInput.value = "";
+    });
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-white/50", "bg-white/10");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-white/50", "bg-white/10");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-white/50", "bg-white/10");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+    });
+    btnResetDemo.addEventListener("click", () => {
+      state.uploadedImg = null;
+      state.fileName = "pixelate-card";
+      fileNameLabel.textContent = "Upload or Drop Photo";
+      thumbImg.classList.add("hidden");
+      thumbIcon.classList.remove("hidden");
+      btnResetDemo.classList.add("hidden");
+      buildCardGeometryFromImage(createDemoPortrait());
+      state.seconds = 0;
+      state.manualFlip = 0;
+      state.targetFlip = 0;
+      showToast("Reset to demo portrait");
+    });
+
+    // Photo Colour / Black & White toggle
+    btnPhotoColor.addEventListener("click", () => setPhotoBW(false));
+    btnPhotoBW.addEventListener("click", () => setPhotoBW(true));
+
+    // Card back message (max 5 words, default "CARD")
+    messageInput.addEventListener("input", () => {
+      const words = messageInput.value.trim().split(/\s+/).filter(Boolean);
+      const limited = words.slice(0, 5);
+      if (words.length > 5) {
+        messageInput.value = limited.join(" ");
+        showToast("Maximum 5 words on the card back");
+      }
+      state.message = limited.length ? limited.join(" ") : "CARD";
+      wordCountBadge.textContent = `${limited.length}/5 words · Default: CARD`;
+      if (cardData) {
+        rebuildCardBack();
+        rebuildHdCardBack();
+      }
+    });
+    // Mode, pixel size, cutout, spins & hold timing
+    btnModeAscii.addEventListener("click", () => setMode("ascii"));
+    btnModePixel.addEventListener("click", () => setMode("pixel"));
+    btnModeHD.addEventListener("click", () => setMode("hd"));
+    pixelSizeSlider.addEventListener("input", () => {
+      state.pixelSize = clamp(Number(pixelSizeSlider.value), 4, 24);
+      pixelSizeLabel.textContent = `${state.pixelSize} px`;
+    });
+    chkCutout.addEventListener("change", () => {
+      state.cutoutBg = chkCutout.checked;
+      if (cardData) {
+        rebuildCardFront();
+        rebuildHdCardFront();
+      }
+    });
+
+    spinsSlider.addEventListener("input", () => setSpins(Number(spinsSlider.value)));
+    btnSpinMinus.addEventListener("click", () => setSpins(state.spins - 1));
+    btnSpinPlus.addEventListener("click", () => setSpins(state.spins + 1));
+
+    beforeSpinInput.addEventListener("input", () => {
+      const v = parseFloat(beforeSpinInput.value);
+      if (Number.isFinite(v) && v >= 0) state.beforeSpinSec = clamp(v, 0, 30);
+    });
+    beforeSpinInput.addEventListener("change", () => {
+      const v = parseFloat(beforeSpinInput.value);
+      state.beforeSpinSec = Number.isFinite(v) ? clamp(v, 0, 30) : 3.0;
+      beforeSpinInput.value = String(state.beforeSpinSec);
+    });
+    afterSpinInput.addEventListener("input", () => {
+      const v = parseFloat(afterSpinInput.value);
+      if (Number.isFinite(v) && v >= 0.5) state.afterSpinSec = clamp(v, 0.5, 30);
+    });
+    afterSpinInput.addEventListener("change", () => {
+      const v = parseFloat(afterSpinInput.value);
+      state.afterSpinSec = Number.isFinite(v) ? clamp(v, 0.5, 30) : 3.0;
+      afterSpinInput.value = String(state.afterSpinSec);
+    });
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.theme);
+        const th = PRESET_THEMES[idx];
+        if (!th) return;
+        colorTextInput.value = th.name.toLowerCase();
+        applyTheme(th, idx);
+      });
+    });
+
+    // Playback, flip, download & snapshot
+    btnPause.addEventListener("click", () => {
+      state.paused = !state.paused;
+      btnPause.textContent = state.paused ? "Resume" : "Pause";
+    });
+    btnReplay.addEventListener("click", () => {
+      state.seconds = 0;
+      state.manualFlip = 0;
+      state.targetFlip = 0;
+      state.paused = false;
+      btnPause.textContent = "Pause";
+    });
+    const triggerFlip = () => { state.targetFlip += 1; };
+    btnFlip.addEventListener("click", triggerFlip);
+    mainCanvas.addEventListener("click", triggerFlip);
+
+    btnDownloadVideo.addEventListener("click", startRecording);
+    btnSnapshot.addEventListener("click", () => {
+      mainCanvas.toBlob((blob) => {
+        if (blob) {
+          downloadBlob(blob, `${state.fileName}-pixelate.png`);
+          showToast("Snapshot PNG saved!");
+        }
+      }, "image/png");
+    });
+
+    // Keyboard shortcuts (ignored while typing in an input)
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (!coverPage.classList.contains("hidden")) return;
+      const k = e.key.toLowerCase();
+      if (k === "p") {
+        setMode(state.renderMode === "pixel" ? "ascii" : "pixel");
+      } else if (k === "h") {
+        setMode(state.renderMode === "hd" ? "ascii" : "hd");
+      } else if (k === "-" || k === "[") {
+        state.pixelSize = clamp(state.pixelSize - 2, 4, 24);
+        pixelSizeSlider.value = String(state.pixelSize);
+        pixelSizeLabel.textContent = `${state.pixelSize} px`;
+      } else if (k === "=" || k === "+" || k === "]") {
+        state.pixelSize = clamp(state.pixelSize + 2, 4, 24);
+        pixelSizeSlider.value = String(state.pixelSize);
+        pixelSizeLabel.textContent = `${state.pixelSize} px`;
+      } else if (k === "c") {
+        triggerFlip();
+      } else if (k === "r") {
+        btnReplay.click();
+      } else if (k === " ") {
+        e.preventDefault();
+        btnPause.click();
+      } else if (k === "b") {
+        chkCutout.checked = !chkCutout.checked;
+        state.cutoutBg = chkCutout.checked;
+        if (cardData) {
+          rebuildCardFront();
+          rebuildHdCardFront();
+        }
+      } else if (k >= "1" && k <= "6") {
+        const idx = Number(k) - 1;
+        colorTextInput.value = PRESET_THEMES[idx].name.toLowerCase();
+        applyTheme(PRESET_THEMES[idx], idx);
+      }
+    });
+
+    // =========================================================================
+    // COVER PAGE STARDUST & WHIRL-AND-SWISH TRANSITION
+    // =========================================================================
+    const coverPage = document.getElementById("coverPage");
+    const coverCanvas = document.getElementById("coverCanvas");
+    const whirlCanvas = document.getElementById("whirlCanvas");
+    const mainApp = document.getElementById("mainApp");
+    const btnEnterStudio = document.getElementById("btnEnterStudio");
+
+    let coverActive = true;
+    const coverCtx = coverCanvas.getContext("2d");
+    const coverStars = Array.from({ length: 75 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.8 + Math.random() * 2.1,
+      ph: Math.random() * TAU,
+      sp: 0.4 + Math.random() * 1.4,
+      hue: Math.random() > 0.45 ? "247, 217, 23" : "110, 194, 255",
+    }));
+
+    function resizeCover() {
+      coverCanvas.width = window.innerWidth;
+      coverCanvas.height = window.innerHeight;
+    }
+    resizeCover();
+    window.addEventListener("resize", resizeCover);
+
+    function drawCoverLoop(ts) {
+      if (!coverActive) return;
+      const w = coverCanvas.width, h = coverCanvas.height;
+      const t = ts * 0.001;
+      coverCtx.clearRect(0, 0, w, h);
+
+      // Subtle glowing radial aura behind emblem
+      const g = coverCtx.createRadialGradient(w * 0.5, h * 0.44, 10, w * 0.5, h * 0.44, Math.min(w, h) * 0.55);
+      g.addColorStop(0, "rgba(247, 217, 23, 0.14)");
+      g.addColorStop(0.45, "rgba(48, 122, 228, 0.10)");
+      g.addColorStop(1, "rgba(4, 3, 8, 0)");
+      coverCtx.fillStyle = g;
+      coverCtx.fillRect(0, 0, w, h);
+
+      for (const s of coverStars) {
+        const a = 0.2 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * s.sp + s.ph), 2);
+        const sx = s.x * w + Math.sin(t * 0.5 + s.ph) * 14;
+        const sy = ((s.y - t * 0.015 * s.sp) % 1 + 1) % 1 * h;
+        coverCtx.fillStyle = `rgba(${s.hue}, ${a.toFixed(3)})`;
+        coverCtx.beginPath();
+        coverCtx.arc(sx, sy, s.r, 0, TAU);
+        coverCtx.fill();
+      }
+      requestAnimationFrame(drawCoverLoop);
+    }
+    requestAnimationFrame(drawCoverLoop);
+
+    function playWhirlSwishSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ac = new AudioCtx();
+        const now = ac.currentTime;
+
+        // Airy filtered noise swish
+        const dur = 0.75;
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ac.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 2.4;
+        filter.frequency.setValueAtTime(260, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.32);
+        filter.frequency.exponentialRampToValueAtTime(420, now + dur);
+
+        const nGain = ac.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.14, now + 0.24);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(filter).connect(nGain).connect(ac.destination);
+        noise.start(now);
+        noise.stop(now + dur);
+
+        // Soft crystalline chime
+        const osc = ac.createOscillator();
+        const oGain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.45);
+        oGain.gain.setValueAtTime(0.001, now + 0.12);
+        oGain.gain.linearRampToValueAtTime(0.08, now + 0.22);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        osc.connect(oGain).connect(ac.destination);
+        osc.start(now + 0.12);
+        osc.stop(now + 0.86);
+      } catch {
+        // Ignore if browser blocks audio
+      }
+    }
+
+    function runWhirlAndSwishTransition() {
+      playWhirlSwishSound();
+      coverPage.classList.add("whirling");
+      whirlCanvas.classList.remove("hidden");
+      whirlCanvas.width = window.innerWidth;
+      whirlCanvas.height = window.innerHeight;
+      const wCtx = whirlCanvas.getContext("2d");
+      const start = performance.now();
+      const totalMs = 920;
+
+      // Reveal studio mid-swirl and restart card animation from 0s
+      setTimeout(() => {
+        state.seconds = 0;
+        state.manualFlip = 0;
+        state.targetFlip = 0;
+        state.paused = false;
+        mainApp.classList.remove("pre-enter");
+      }, 280);
+
+      function stepWhirl(now) {
+        const p = clamp((now - start) / totalMs, 0, 1);
+        const w = whirlCanvas.width, h = whirlCanvas.height;
+        const cx = w * 0.5, cy = h * 0.5;
+        const maxR = Math.hypot(cx, cy);
+        wCtx.clearRect(0, 0, w, h);
+
+        // Swirling silk vortex ribbons
+        const alpha = Math.sin(p * Math.PI);
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.rotate(p * TAU * 1.35);
+        for (let i = 0; i < 6; i++) {
+          const baseAng = (i / 6) * TAU;
+          wCtx.beginPath();
+          for (let s = 0; s <= 32; s++) {
+            const f = s / 32;
+            const ang = baseAng + f * 3.8;
+            const rad = maxR * (0.06 + f * (0.35 + p * 0.85));
+            const x = Math.cos(ang) * rad;
+            const y = Math.sin(ang) * rad;
+            if (s === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
+          }
+          wCtx.strokeStyle = i % 2 === 0
+            ? `rgba(247, 217, 23, ${(alpha * 0.45).toFixed(3)})`
+            : `rgba(110, 194, 255, ${(alpha * 0.42).toFixed(3)})`;
+          wCtx.lineWidth = 4 + (1 - p) * 10;
+          wCtx.lineCap = "round";
+          wCtx.stroke();
+        }
+        wCtx.restore();
+
+        // Diagonal golden swish beam sweeping across the screen
+        const swishX = -w * 0.35 + p * (w * 1.7);
+        const beam = wCtx.createLinearGradient(swishX - 160, 0, swishX + 160, h * 0.4);
+        beam.addColorStop(0, "rgba(255,248,220,0)");
+        beam.addColorStop(0.5, `rgba(255,242,190,${(alpha * 0.55).toFixed(3)})`);
+        beam.addColorStop(1, "rgba(110,194,255,0)");
+        wCtx.fillStyle = beam;
+        wCtx.fillRect(0, 0, w, h);
+
+        if (p < 1) {
+          requestAnimationFrame(stepWhirl);
+        } else {
+          coverActive = false;
+          coverPage.classList.add("hidden");
+          whirlCanvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(stepWhirl);
+    }
+
+    // =========================================================================
+    // AUTHENTICATION (SEPARATE SIGN UP / LOG IN BEFORE CREATING)
+    // =========================================================================
+    const authModal = document.getElementById("authModal");
+    const btnCloseAuth = document.getElementById("btnCloseAuth");
+    const tabSignUp = document.getElementById("tabSignUp");
+    const tabLogIn = document.getElementById("tabLogIn");
+    const signUpForm = document.getElementById("signUpForm");
+    const logInForm = document.getElementById("logInForm");
+    const authError = document.getElementById("authError");
+    const suName = document.getElementById("suName");
+    const suContact = document.getElementById("suContact");
+    const suPassword = document.getElementById("suPassword");
+    const liContact = document.getElementById("liContact");
+    const liPassword = document.getElementById("liPassword");
+    const userBadge = document.getElementById("userBadge");
+    const userGreeting = document.getElementById("userGreeting");
+    const btnLogout = document.getElementById("btnLogout");
+
+    const USERS_KEY = "pixelate_users_v1";
+    const SESSION_KEY = "pixelate_session_v1";
+
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { return []; }
+    }
+    function saveUsers(users) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch {}
+    }
+    function loadSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+    }
+    function saveSession(user) {
+      try {
+        if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        else localStorage.removeItem(SESSION_KEY);
+      } catch {}
+    }
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+    function clearAuthError() {
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+    function setAuthTab(mode) {
+      clearAuthError();
+      const isSU = mode === "signup";
+      tabSignUp.className = isSU
+        ? "py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow"
+        : "py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white";
+      tabLogIn.className = !isSU
+        ? "py-2 rounded-lg text-xs font-bold transition bg-white/15 text-white shadow"
+        : "py-2 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white";
+      signUpForm.classList.toggle("hidden", !isSU);
+      logInForm.classList.toggle("hidden", isSU);
+    }
+    function updateUserUI(user) {
+      if (user) {
+        const firstName = user.name.trim().split(" ")[0];
+        userBadge.textContent = `Hi, ${firstName}`;
+        userBadge.classList.remove("hidden");
+        userGreeting.textContent = `Greetings, ${firstName}. Let's create`;
+        userGreeting.classList.remove("hidden");
+        btnLogout.classList.remove("hidden");
+      } else {
+        userBadge.classList.add("hidden");
+        userGreeting.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+      }
+    }
+
+    tabSignUp.addEventListener("click", () => setAuthTab("signup"));
+    tabLogIn.addEventListener("click", () => setAuthTab("login"));
+    btnCloseAuth.addEventListener("click", () => authModal.classList.add("hidden"));
+
+    let entered = false;
+    function enterStudioWithUser(user) {
+      saveSession(user);
+      updateUserUI(user);
+      authModal.classList.add("hidden");
+      if (!entered) {
+        entered = true;
+        runWhirlAndSwishTransition();
+      }
+    }
+
+    signUpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearAuthError();
+      const name = suName.value.trim();
+      const contact = suContact.value.trim().toLowerCase();
+      const password = suPassword.value;
+      if (!name || !contact || password.length < 4) {
+        showAuthError("Please enter your name, email/mobile, and a password (4+ characters).");
+        return;
+      }
+      const users = loadUsers();
+      if (users.some((u) => u.contact === contact)) {
+        showAuthError("An account with this email/mobile already exists. Please use Log In.");
+        return;
+      }
+      const newUser = { name, contact, password };
+      users.push(newUser);
+      saveUsers(users);
+      showToast(`Welcome, ${name.split(" ")[0]}!`);
+      enterStudioWithUser(newUser);
+    });
+
+    logInForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearAuthError();
+      const contact = liContact.value.trim().toLowerCase();
+      const password = liPassword.value;
+      const users = loadUsers();
+      const match = users.find((u) => u.contact === contact && u.password === password);
+      if (!match) {
+        showAuthError("Invalid email/mobile or password. Please try again or Sign Up.");
+        return;
+      }
+      showToast(`Welcome back, ${match.name.split(" ")[0]}!`);
+      enterStudioWithUser(match);
+    });
+
+    btnLogout.addEventListener("click", () => {
+      saveSession(null);
+      updateUserUI(null);
+      entered = false;
+      coverActive = true;
+      coverPage.classList.remove("hidden", "whirling");
+      mainApp.classList.add("pre-enter");
+      requestAnimationFrame(drawCoverLoop);
+      showToast("Logged out");
+    });
+
+    btnEnterStudio.addEventListener("click", () => {
+      if (entered) return;
+      const existing = loadSession();
+      if (existing) {
+        enterStudioWithUser(existing);
+      } else {
+        setAuthTab("signup");
+        authModal.classList.remove("hidden");
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZE STUDIO ENGINE
+    // =========================================================================
+    buildGlyphAtlas();
+    buildLetterGrid();
+    initSmokeNoiseFields();
+    buildCardGeometryFromImage(createDemoPortrait());
+    applyTheme(PRESET_THEMES[0], 0);
+    setSpins(1);
+    updateUserUI(loadSession());
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
