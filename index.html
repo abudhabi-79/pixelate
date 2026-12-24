@@ -566,6 +566,40 @@
       color: #ffe84d;
       text-shadow: -1.5px 0 0 #00f0ff, 1.5px 0 0 #ff1e56, 0 1.5px 0 #07050c;
     }
+
+    .movie-loki {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(28, 185, 118, 0.28), transparent 68%),
+        linear-gradient(135deg, #03150d 0%, #0a2e1d 52%, #1d1a07 100%);
+      border-color: #34d399 !important;
+      color: #e6f9d8;
+      letter-spacing: 0.24em;
+      text-shadow: 0 0 10px rgba(34, 211, 138, 0.85), 0 2px 4px rgba(0, 0, 0, 0.95);
+    }
+    .movie-loki .lk-l { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 800; color: #f6e08a; }
+    .movie-loki .lk-o { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900; color: #52ffb0; }
+    .movie-loki .lk-k { font-family: 'Anton', Impact, sans-serif; font-size: 17px; color: #f8e6a0; }
+    .movie-loki .lk-i { font-family: 'Grenze Gotisch', serif; font-size: 19px; font-weight: 800; color: #4ade80; }
+    .cut-thumb-btn {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background-image:
+        linear-gradient(45deg, #1a1926 25%, transparent 25%),
+        linear-gradient(-45deg, #1a1926 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1a1926 75%),
+        linear-gradient(-45deg, transparent 75%, #1a1926 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      background-color: #0e0d16;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      cursor: pointer;
+      shrink: 0;
+    }
+    .cut-thumb-btn:hover { border-color: #facc15; }
+
     .reel-pill-active {
       background: linear-gradient(135deg, #f59e0b, #b45309) !important;
       color: #120900 !important;
@@ -676,34 +710,83 @@
       transition: none;
     }
 
+    @media (max-width: 639px) {
+      #coverPage {
+        min-height: 100dvh;
+        height: 100dvh;
+        padding-top: max(14px, env(safe-area-inset-top));
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+      }
+      .cover-icon-halo {
+        width: 155px;
+        height: 155px;
+        filter: blur(14px);
+      }
+      .gold-bar-btn {
+        box-shadow:
+          0 5px 0 #663f02,
+          0 10px 24px rgba(242, 196, 58, 0.36),
+          0 14px 28px rgba(0, 0, 0, 0.68),
+          inset 0 2px 2px rgba(255, 255, 232, 0.92),
+          inset 0 -3px 5px rgba(102, 62, 2, 0.65);
+      }
+      .gold-bar-btn:active {
+        transform: translateY(3px);
+        box-shadow:
+          0 2px 0 #663f02,
+          0 6px 14px rgba(242, 196, 58, 0.32),
+          inset 0 2px 2px rgba(255, 255, 232, 0.8);
+      }
+    }
+
+    .lux-pill-active {
+      background: linear-gradient(135deg, #fde047, #f59e0b) !important;
+      color: #140b00 !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+    }
+    .tint-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .tint-swatch:hover { transform: scale(1.14); }
+    .tint-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85);
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-white/20">
   <div class="ambient-bg"></div>
 
   <!-- FULL-SCREEN LUXURY COVER PAGE -->
-  <div id="coverPage" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040308] overflow-hidden p-6">
-    <canvas id="coverCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+  <div id="coverPage" class="fixed inset-0 z-50 flex flex-col items-center justify-between sm:justify-center bg-[#040308] overflow-y-auto overflow-x-hidden sm:overflow-hidden px-5 py-4 sm:p-6">
+    <canvas id="coverCanvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
 
     <!-- Top-Right Corner Sign Up / Log In Bar -->
-    <div id="coverAuthBar" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
-      <button id="btnCoverLogin" type="button" class="glass-pill hover:bg-white/15 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-100 transition cursor-pointer">
+    <div id="coverAuthBar" class="relative z-20 w-full flex items-center justify-end gap-2 sm:w-auto sm:absolute sm:top-6 sm:right-6 shrink-0">
+      <button id="btnCoverLogin" type="button" class="glass-pill hover:bg-white/15 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-zinc-100 transition cursor-pointer">
         Log In
       </button>
-      <button id="btnCoverSignup" type="button" class="btn-glow px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide cursor-pointer">
+      <button id="btnCoverSignup" type="button" class="btn-glow px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold tracking-wide cursor-pointer">
         Sign Up
       </button>
-      <span id="coverUserPill" class="hidden glass-pill px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-200"></span>
-      <button id="btnCoverLogout" type="button" class="hidden glass-pill hover:bg-red-500/20 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-200 border border-red-500/25 transition cursor-pointer">
+      <span id="coverUserPill" class="hidden glass-pill px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-amber-200 max-w-[160px] sm:max-w-none truncate"></span>
+      <button id="btnCoverLogout" type="button" class="hidden glass-pill hover:bg-red-500/20 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-red-200 border border-red-500/25 transition cursor-pointer">
         Log Out
       </button>
     </div>
 
-    <div class="relative z-10 flex flex-col items-center text-center max-w-lg w-full">
-      <div id="coverIconWrap" class="cover-icon-wrap mb-6">
+    <div class="relative z-10 flex flex-col items-center text-center max-w-sm sm:max-w-lg w-full my-auto py-3 sm:py-0">
+      <div id="coverIconWrap" class="cover-icon-wrap mb-3 sm:mb-6">
         <div id="coverIconHalo" class="cover-icon-halo"></div>
         <div id="coverIconFloat" class="cover-icon-float transition-opacity duration-300">
-          <svg id="coverIconSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" shape-rendering="crispEdges" class="w-24 h-36 sm:w-28 sm:h-40">
+          <svg id="coverIconSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" shape-rendering="crispEdges" class="w-16 h-24 sm:w-28 sm:h-40">
             <path fill="#000000" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z"/>
             <path fill="#FFF2A6" d="M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z"/>
             <path fill="#F7D917" d="M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z"/>
@@ -712,32 +795,36 @@
           </svg>
         </div>
       </div>
-      <h1 class="gothic-brand text-6xl sm:text-7xl leading-none mb-3 select-none">pixelate</h1>
-      <p class="text-xs sm:text-sm tracking-[0.22em] uppercase text-zinc-400 mb-9">Luxury 3D ASCII &amp; Pixel Card Studio</p>
-      <div class="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 w-full">
-        <button id="btnEnterStudio" type="button" class="btn-glow w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+      <h1 class="gothic-brand text-5xl sm:text-7xl leading-none mb-2 sm:mb-3 select-none">pixelate</h1>
+      <p class="text-[10px] sm:text-sm tracking-[0.18em] sm:tracking-[0.22em] uppercase text-zinc-400 mb-6 sm:mb-9">Luxury 3D ASCII &amp; Pixel Card Studio</p>
+
+      <!-- Mobile: Hero Card CTA + 2 sleek side-by-side pills | Desktop: Original wrap row -->
+      <div class="grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 w-full">
+        <button id="btnEnterStudio" type="button" class="btn-glow col-span-2 w-full sm:w-auto px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 sm:gap-2.5 cursor-pointer">
           <span>Let's create cards</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
-        <button id="btnEnterImages" type="button" class="glass-pill hover:bg-white/15 border border-amber-300/35 w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide text-amber-100 flex items-center justify-center gap-2.5 transition cursor-pointer">
+        <button id="btnEnterImages" type="button" class="glass-pill hover:bg-white/15 border border-amber-300/35 w-full sm:w-auto px-3 py-3 sm:px-6 sm:py-4 rounded-2xl font-extrabold text-xs sm:text-base tracking-wide text-amber-100 flex items-center justify-center gap-1.5 sm:gap-2.5 transition cursor-pointer whitespace-nowrap">
           <span>Let's edit photos</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </button>
-        <button id="btnEnterVideos" type="button" class="glass-pill hover:bg-white/15 border border-sky-300/35 w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide text-sky-100 flex items-center justify-center gap-2.5 transition cursor-pointer">
+        <button id="btnEnterVideos" type="button" class="glass-pill hover:bg-white/15 border border-sky-300/35 w-full sm:w-auto px-3 py-3 sm:px-6 sm:py-4 rounded-2xl font-extrabold text-xs sm:text-base tracking-wide text-sky-100 flex items-center justify-center gap-1.5 sm:gap-2.5 transition cursor-pointer whitespace-nowrap">
           <span>Let's edit videos</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
         </button>
       </div>
+
       <!-- Golden Bullion Bar: Follow the Trend -->
-      <div class="mt-4 w-full flex justify-center">
-        <button id="btnEnterTrend" type="button" class="gold-bar-btn w-full sm:w-[330px] px-7 py-3.5 font-black text-sm sm:text-base tracking-[0.14em] uppercase flex items-center justify-center gap-2.5 cursor-pointer">
+      <div class="mt-3.5 sm:mt-4 w-full flex justify-center">
+        <button id="btnEnterTrend" type="button" class="gold-bar-btn w-full sm:w-[330px] px-5 py-3 sm:px-7 sm:py-3.5 font-black text-xs sm:text-base tracking-[0.14em] uppercase flex items-center justify-center gap-2 cursor-pointer">
           <span>&#9733; Follow the Trend &#9733;</span>
         </button>
       </div>
     </div>
-    <div class="absolute bottom-4 text-[11px] text-zinc-500 tracking-wide text-center px-4 leading-relaxed">
+
+    <div class="relative z-10 sm:absolute sm:bottom-4 pt-3 pb-1 sm:pt-0 sm:pb-0 text-[10px] sm:text-[11px] text-zinc-500 tracking-wide text-center px-2 sm:px-4 leading-relaxed shrink-0">
       <p>Made and Developed by Abhyuday Sharma (Pixelate)</p>
-      <p class="text-zinc-400">If suggestions, write us at <a href="mailto:pixelatestudio@gmail.com" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-400/30">pixelatestudio@gmail.com</a></p>
+      <p class="text-zinc-400">If suggestions, write us at <a href="mailto:pixelatestudios79@gmail.com" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-400/30">pixelatestudios79@gmail.com</a></p>
     </div>
   </div>
 
@@ -977,6 +1064,7 @@
             <button id="btnPsRedo" type="button" class="glass-pill hover:bg-white/15 px-2.5 py-1 rounded-lg text-[10px] font-bold text-zinc-200 transition cursor-pointer" title="Redo (Ctrl+Y)">Redo &#8631;</button>
             <button id="btnPsSplitWipe" type="button" class="glass-pill hover:bg-white/15 px-2.5 py-1 rounded-lg text-[10px] font-bold text-amber-200 transition cursor-pointer" title="Toggle Before/After Split Divider">Split Wipe</button>
             <button id="btnLrHistToggle" type="button" class="glass-pill hover:bg-white/15 px-2.5 py-1 rounded-lg text-[10px] font-bold text-sky-200 transition cursor-pointer" title="Toggle Live RGB Histogram">Scope</button>
+            <button id="btnSocialLuxQuick" type="button" class="glass-pill hover:bg-white/15 px-2.5 py-1 rounded-lg text-[10px] font-bold text-amber-200 transition cursor-pointer" title="1-Tap Lux Auto-Enhance">&#10024; Lux</button>
           </div>
           <!-- Live RGB + Luma Histogram Scope -->
           <canvas id="lrHistogramCanvas" width="156" height="62" class="hidden"></canvas>
@@ -1526,6 +1614,9 @@
             <button type="button" data-cinema="spiderverse" class="img-cinema-btn movie-btn movie-spiderverse col-span-2">
               <span>SPIDER-MAN<small>BEYOND THE SPIDER-VERSE</small></span>
             </button>
+            <button type="button" data-cinema="loki" class="img-cinema-btn movie-btn movie-loki col-span-2" title="Loki Series — TVA Emerald & Sacred Timeline Graphics">
+              <span><span class="lk-l">L</span><span class="lk-o">O</span><span class="lk-k">K</span><span class="lk-i">I</span></span>
+            </button>
           </div>
           <p class="text-[10px] text-zinc-400 leading-relaxed">Matches iconic cinema colour science, lens shading, grain &amp; comic cel-ink animation (100% deterministic — zero AI).</p>
         </section>
@@ -1604,6 +1695,348 @@
         </section>
 
         <!-- ADOBE PHOTOSHOP & LIGHTROOM + DAVINCI COLOR MASTER SUITE -->
+        <!-- SOCIAL PHOTO & STORY KIT (LUX, 12 FEED FILTERS, TILT-SHIFT, COLOR TINT, STORY TEXT/BADGES & NO-CROP FIT) -->
+        <section id="socialKitSection" class="space-y-3 border-t border-white/10 pt-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-pink-200">Social Photo &amp; Story Kit</span>
+            <button id="btnSocialKitCollapse" type="button" class="text-[10px] font-mono text-zinc-300 hover:text-white px-2 py-0.5 rounded-lg bg-white/10 cursor-pointer">Show / Hide</button>
+          </div>
+
+          <div id="socialKitBody" class="space-y-3">
+            <!-- 4 Sub-Tabs -->
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+              <button id="skTabFilters" type="button" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold transition bg-white/15 text-white shadow">Filters</button>
+              <button id="skTabFocus" type="button" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-zinc-400 hover:text-white">Focus/Tint</button>
+              <button id="skTabStory" type="button" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-zinc-400 hover:text-white">Story UI</button>
+              <button id="skTabFrame" type="button" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-zinc-400 hover:text-white">Fit/Frame</button>
+            </div>
+
+            <!-- TAB 1: LUX AUTO-ENHANCE, FADE & 12 CLASSIC SOCIAL FEED FILTERS -->
+            <div id="skPanelFilters" class="space-y-2.5 rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[10px] text-amber-200 font-semibold mb-0.5"><span>&#10024; Lux Enhance</span><span id="skLuxVal" class="font-mono text-white">0%</span></div>
+                  <input id="skLuxBar" type="range" min="0" max="100" step="1" value="0" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] text-zinc-300 mb-0.5"><span>Matte Fade</span><span id="skFadeVal" class="font-mono text-white">0%</span></div>
+                  <input id="skFadeBar" type="range" min="0" max="100" step="1" value="0" />
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-zinc-300 mb-0.5"><span>Feed Filter Strength</span><span id="skFilterStrVal" class="font-mono text-white">85%</span></div>
+                <input id="skFilterStrBar" type="range" min="0" max="100" step="1" value="85" />
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 max-h-[168px] overflow-y-auto custom-scroll pr-0.5">
+                <button type="button" data-skfilt="none" class="sk-filt-btn chip-active py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Normal</button>
+                <button type="button" data-skfilt="bright_pop" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Bright Pop</button>
+                <button type="button" data-skfilt="golden_glow" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Golden Glow</button>
+                <button type="button" data-skfilt="airy_pastel" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Airy Pastel</button>
+                <button type="button" data-skfilt="soft_matte" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Soft Matte</button>
+                <button type="button" data-skfilt="clean_ctr" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Clean Studio</button>
+                <button type="button" data-skfilt="pastel_dream" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Pastel Dream</button>
+                <button type="button" data-skfilt="forest_haze" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Forest Haze</button>
+                <button type="button" data-skfilt="sunlit_fade" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Sunlit Fade</button>
+                <button type="button" data-skfilt="rich_punch" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Rich Punch</button>
+                <button type="button" data-skfilt="silvery_noir" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Silvery B&amp;W</button>
+                <button type="button" data-skfilt="dusty_retro" class="sk-filt-btn py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Dusty Retro</button>
+                <button type="button" data-skfilt="dreamy_dusk" class="sk-filt-btn col-span-3 py-1.5 px-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200 truncate">Dreamy Dusk</button>
+              </div>
+            </div>
+
+            <!-- TAB 2: TILT-SHIFT DEPTH BLUR + SHADOW/HIGHLIGHT COLOR TINT -->
+            <div id="skPanelFocus" class="hidden space-y-2.5 rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Tilt-Shift Focus Blur</span>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-tilt="none" class="sk-tilt-btn chip-active px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">Off</button>
+                  <button type="button" data-tilt="radial" class="sk-tilt-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">Radial</button>
+                  <button type="button" data-tilt="linear" class="sk-tilt-btn px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-200">Linear</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Blur Strength</span><span id="skTiltBlurVal" class="font-mono text-white">8px</span></div>
+                  <input id="skTiltBlurBar" type="range" min="2" max="22" step="1" value="8" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Focus Area</span><span id="skTiltSizeVal" class="font-mono text-white">34%</span></div>
+                  <input id="skTiltSizeBar" type="range" min="12" max="70" step="2" value="34" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Center X</span><span id="skTiltXVal" class="font-mono text-white">50%</span></div>
+                  <input id="skTiltXBar" type="range" min="10" max="90" step="1" value="50" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Center Y</span><span id="skTiltYVal" class="font-mono text-white">50%</span></div>
+                  <input id="skTiltYBar" type="range" min="10" max="90" step="1" value="50" />
+                </div>
+              </div>
+
+              <!-- Split Color Tint (Shadows & Highlights) -->
+              <div class="pt-2 border-t border-white/10 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Shadow / Highlight Tint</span>
+                  <button id="btnSkTintReset" type="button" class="text-[10px] text-zinc-400 hover:text-white cursor-pointer">Reset</button>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] text-zinc-400">Shadows</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-stint="" class="sk-stint-btn tint-swatch active" style="background:linear-gradient(135deg,#27272a,#09090b)" title="None"></button>
+                    <button type="button" data-stint="#3b82f6" class="sk-stint-btn tint-swatch" style="background:#3b82f6" title="Blue"></button>
+                    <button type="button" data-stint="#06b6d4" class="sk-stint-btn tint-swatch" style="background:#06b6d4" title="Cyan"></button>
+                    <button type="button" data-stint="#a855f7" class="sk-stint-btn tint-swatch" style="background:#a855f7" title="Purple"></button>
+                    <button type="button" data-stint="#ec4899" class="sk-stint-btn tint-swatch" style="background:#ec4899" title="Pink"></button>
+                    <button type="button" data-stint="#f97316" class="sk-stint-btn tint-swatch" style="background:#f97316" title="Amber"></button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] text-zinc-400">Highlights</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-htint="" class="sk-htint-btn tint-swatch active" style="background:linear-gradient(135deg,#27272a,#09090b)" title="None"></button>
+                    <button type="button" data-htint="#fde047" class="sk-htint-btn tint-swatch" style="background:#fde047" title="Gold"></button>
+                    <button type="button" data-htint="#fb923c" class="sk-htint-btn tint-swatch" style="background:#fb923c" title="Peach"></button>
+                    <button type="button" data-htint="#f472b6" class="sk-htint-btn tint-swatch" style="background:#f472b6" title="Rose"></button>
+                    <button type="button" data-htint="#38bdf8" class="sk-htint-btn tint-swatch" style="background:#38bdf8" title="Ice"></button>
+                    <button type="button" data-htint="#4ade80" class="sk-htint-btn tint-swatch" style="background:#4ade80" title="Mint"></button>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Tint Intensity</span><span id="skTintStrVal" class="font-mono text-white">45%</span></div>
+                  <input id="skTintStrBar" type="range" min="0" max="100" step="1" value="45" />
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: STORY TEXT OVERLAY, LOCATION/MUSIC/TIME BADGES & TAP-TO-STAMP STICKERS -->
+            <div id="skPanelStory" class="hidden space-y-2.5 rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+              <input id="skStoryTextIn" type="text" maxlength="54" placeholder="Add Story text overlay..." class="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none" />
+              <div class="grid grid-cols-3 gap-1.5 items-center">
+                <select id="skStoryStyleSel" class="col-span-2 rounded-lg bg-[#131220] border border-white/15 px-2 py-1 text-[10px] text-white outline-none">
+                  <option value="modern">Modern Bold</option>
+                  <option value="strong">Strong Highlight Pill</option>
+                  <option value="neon">Neon Glow</option>
+                  <option value="typewriter">Typewriter Tape</option>
+                  <option value="classic">Editorial Serif</option>
+                </select>
+                <input id="skStoryColPicker" type="color" value="#ffffff" class="w-full h-7 rounded-lg bg-transparent border border-white/25 cursor-pointer" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Size</span><span id="skTxtSzVal" class="font-mono text-white">34</span></div>
+                  <input id="skTxtSzBar" type="range" min="16" max="76" step="2" value="34" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Pos X</span><span id="skTxtXVal" class="font-mono text-white">50%</span></div>
+                  <input id="skTxtXBar" type="range" min="10" max="90" step="1" value="50" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Pos Y</span><span id="skTxtYVal" class="font-mono text-white">50%</span></div>
+                  <input id="skTxtYBar" type="range" min="10" max="92" step="1" value="50" />
+                </div>
+              </div>
+
+              <!-- Interactive Story Widgets (Location, Music Card, Time Pill) -->
+              <div class="pt-2 border-t border-white/10 space-y-1.5">
+                <div class="flex items-center gap-1.5">
+                  <input id="chkSkLoc" type="checkbox" class="w-3.5 h-3.5 accent-pink-400 cursor-pointer shrink-0" />
+                  <input id="skLocIn" type="text" maxlength="26" value="NEW DELHI, IN" placeholder="Location tag..." class="flex-1 rounded-lg bg-white/[0.06] border border-white/12 px-2 py-1 text-[10px] text-white outline-none" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="chkSkMusic" type="checkbox" class="w-3.5 h-3.5 accent-amber-400 cursor-pointer shrink-0" />
+                  <input id="skMusicIn" type="text" maxlength="34" value="Midnight City — M83" placeholder="Song — Artist..." class="flex-1 rounded-lg bg-white/[0.06] border border-white/12 px-2 py-1 text-[10px] text-white outline-none" />
+                </div>
+                <label class="flex items-center justify-between text-[10px] text-zinc-300 cursor-pointer select-none pt-0.5">
+                  <span>&#128339; Show Live Time Pill</span>
+                  <input id="chkSkTime" type="checkbox" class="w-3.5 h-3.5 accent-sky-400 cursor-pointer" />
+                </label>
+              </div>
+
+              <!-- Tap-to-Stamp Stickers on Photo -->
+              <div class="pt-2 border-t border-white/10 flex items-center gap-1.5">
+                <input id="skStickerIn" type="text" maxlength="6" value="✨" class="w-11 text-center rounded-lg bg-white/[0.08] border border-white/15 py-1 text-sm text-white outline-none" title="Sticker to stamp" />
+                <button id="btnSkStampMode" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/30 text-[10px] font-bold text-pink-200 cursor-pointer">Tap Photo to Stamp: OFF</button>
+                <button id="btnSkClearStamps" type="button" class="py-1.5 px-2 rounded-lg bg-white/10 text-[10px] text-zinc-300 cursor-pointer">Clear</button>
+              </div>
+            </div>
+
+            <!-- TAB 4: NO-CROP SOCIAL BLUR-FIT & GALLERY BORDERS -->
+            <div id="skPanelFrame" class="hidden space-y-2.5 rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-skframe="none" class="sk-frame-btn chip-active py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-zinc-200">No Frame</button>
+                <button type="button" data-skframe="fit_4_5" class="sk-frame-btn py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-amber-200">4:5 Blur-Fit</button>
+                <button type="button" data-skframe="fit_9_16" class="sk-frame-btn py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-pink-200">9:16 Story Blur</button>
+                <button type="button" data-skframe="fit_1_1" class="sk-frame-btn py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-sky-200">1:1 Square Blur</button>
+                <button type="button" data-skframe="white_border" class="sk-frame-btn py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-zinc-100">White Gallery</button>
+                <button type="button" data-skframe="polaroid" class="sk-frame-btn py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-zinc-100">Polaroid Frame</button>
+                <button type="button" data-skframe="black_border" class="sk-frame-btn col-span-2 py-1.5 px-2 rounded-xl bg-white/[0.06] border border-white/10 text-[10px] font-bold text-zinc-300">Matte Black Gallery Border</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Frame / Pad</span><span id="skPadVal" class="font-mono text-white">8%</span></div>
+                  <input id="skPadBar" type="range" min="2" max="20" step="1" value="8" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Bg Blur</span><span id="skBgBlurVal" class="font-mono text-white">18px</span></div>
+                  <input id="skBgBlurBar" type="range" min="4" max="32" step="2" value="18" />
+                </div>
+              </div>
+              <input id="skPolaroidCap" type="text" maxlength="28" placeholder="Polaroid bottom caption (optional)..." class="w-full rounded-lg bg-white/[0.06] border border-white/12 px-2.5 py-1 text-[10px] text-white placeholder-zinc-500 outline-none" />
+            </div>
+          </div>
+        </section>
+
+        <!-- OBJECT CUTOUT STICKER MAKER & TEXT BEHIND SUBJECT (DEPTH TEXT) -->
+        <section id="cutoutSuiteSection" class="space-y-3 border-t border-white/10 pt-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Object Cutout &amp; Text Behind</span>
+            <button id="btnCutSuiteCollapse" type="button" class="text-[10px] font-mono text-zinc-300 hover:text-white px-2 py-0.5 rounded-lg bg-white/10 cursor-pointer">Show / Hide</button>
+          </div>
+
+          <div id="cutSuiteBody" class="space-y-3">
+            <!-- 2 Tabs: Cutout & Reuse | Text Behind Subject -->
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+              <button id="cutTabExtract" type="button" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold transition bg-white/15 text-white shadow">&#9986; Cutout &amp; Paste</button>
+              <button id="cutTabBehind" type="button" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-zinc-400 hover:text-white">Text Behind Subject</button>
+            </div>
+
+            <!-- SHARED SUBJECT MASK CONTROLS (DRIVES BOTH OBJECT CUTOUT & TEXT BEHIND SUBJECT) -->
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Subject Mask Detection</span>
+                <label class="flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer select-none">
+                  <input id="chkCutInvert" type="checkbox" class="w-3.5 h-3.5 accent-emerald-400 cursor-pointer" />
+                  <span>Invert</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Sensitivity</span><span id="cutTolVal" class="font-mono text-white">34%</span></div>
+                  <input id="cutTolBar" type="range" min="8" max="85" step="1" value="34" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400 mb-0.5"><span>Edge Softness</span><span id="cutFeaVal" class="font-mono text-white">2</span></div>
+                  <input id="cutFeaBar" type="range" min="1" max="5" step="1" value="2" />
+                </div>
+              </div>
+              <!-- Manual Mask Refinement Brushes (Paint Directly on Photo) -->
+              <div class="grid grid-cols-4 gap-1 pt-1">
+                <button type="button" data-cutbrush="none" class="cut-brush-btn chip-active py-1 px-1 rounded-lg bg-white/[0.06] border border-white/10 text-[9.5px] font-bold text-zinc-200">View</button>
+                <button type="button" data-cutbrush="keep" class="cut-brush-btn py-1 px-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-[9.5px] font-bold text-emerald-200">+ Keep</button>
+                <button type="button" data-cutbrush="erase" class="cut-brush-btn py-1 px-1 rounded-lg bg-red-500/20 border border-red-400/30 text-[9.5px] font-bold text-red-200">- Erase</button>
+                <button id="btnCutResetMask" type="button" class="py-1 px-1 rounded-lg bg-white/10 hover:bg-white/20 text-[9.5px] font-bold text-zinc-200 cursor-pointer">Reset</button>
+              </div>
+            </div>
+
+            <!-- SUB-PANEL 1: CUT OBJECT FROM THIS PIC & PASTE ON ANY OTHER PIC -->
+            <div id="cutPanelExtract" class="space-y-2.5 rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-200 cursor-pointer select-none">
+                  <input id="chkCutPreview" type="checkbox" class="w-3.5 h-3.5 accent-emerald-400 cursor-pointer" />
+                  <span>Preview Cutout Only</span>
+                </label>
+                <button id="btnCutSaveObj" type="button" class="btn-glow px-3 py-1.5 rounded-xl text-[10px] font-extrabold cursor-pointer">&#9986; Cut &amp; Save Object</button>
+              </div>
+              <p class="text-[9.5px] text-zinc-400 leading-relaxed">Cut an object here, then upload <strong>any other photo</strong> and tap your saved cutout below to place it inside the new picture!</p>
+
+              <!-- Saved Cutouts Tray (Persists across photo uploads!) -->
+              <div class="space-y-1.5 pt-1 border-t border-white/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold text-amber-200">My Saved Cutouts (Tap to Paste)</span>
+                  <button id="btnCutClearPlaced" type="button" class="text-[9.5px] text-red-300 hover:text-red-200 cursor-pointer">Clear Pasted</button>
+                </div>
+                <div id="cutSavedTray" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll min-h-[56px]">
+                  <span class="text-[10px] text-zinc-500">No saved cutouts yet. Click Cut &amp; Save Object above!</span>
+                </div>
+              </div>
+
+              <!-- Active Pasted Cutout Controls -->
+              <div id="cutPlacedControls" class="hidden space-y-2 pt-2 border-t border-white/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold text-emerald-200">Active Pasted Cutout</span>
+                  <button id="btnCutDelActive" type="button" class="text-[9.5px] text-red-300 hover:text-red-200 cursor-pointer">Remove</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <div class="flex justify-between text-[9px] text-zinc-400"><span>Scale</span><span id="cutPlScaleVal" class="font-mono text-white">55%</span></div>
+                    <input id="cutPlScaleBar" type="range" min="15" max="150" step="2" value="55" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[9px] text-zinc-400"><span>Rotate</span><span id="cutPlRotVal" class="font-mono text-white">0&deg;</span></div>
+                    <input id="cutPlRotBar" type="range" min="-180" max="180" step="2" value="0" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[9px] text-zinc-400"><span>Pos X</span><span id="cutPlXVal" class="font-mono text-white">50%</span></div>
+                    <input id="cutPlXBar" type="range" min="5" max="95" step="1" value="50" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[9px] text-zinc-400"><span>Pos Y</span><span id="cutPlYVal" class="font-mono text-white">50%</span></div>
+                    <input id="cutPlYBar" type="range" min="5" max="95" step="1" value="50" />
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <label class="flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer select-none">
+                    <input id="chkCutOutline" type="checkbox" class="w-3.5 h-3.5 accent-amber-400 cursor-pointer" />
+                    <span>White Sticker Outline</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer select-none">
+                    <input id="chkCutShadow" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-400 cursor-pointer" />
+                    <span>Drop Shadow</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-PANEL 2: TEXT BEHIND SUBJECT (DEPTH TEXT) -->
+            <div id="cutPanelBehind" class="hidden space-y-2.5 rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+              <label class="flex items-center justify-between text-xs font-extrabold text-amber-200 cursor-pointer select-none">
+                <span>Enable Text Behind Subject</span>
+                <input id="chkTbEnable" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+              </label>
+              <input id="tbTextIn" type="text" maxlength="36" value="PIXELATE" placeholder="Type text to place behind subject..." class="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none" />
+              <div class="grid grid-cols-3 gap-1.5 items-center">
+                <select id="tbFontSel" class="col-span-2 rounded-lg bg-[#131220] border border-white/15 px-2 py-1 text-[10px] text-white outline-none">
+                  <option value="'Anton', Impact, sans-serif">Impact Poster</option>
+                  <option value="'Bebas Neue', sans-serif">Tall Cinema Caps</option>
+                  <option value="'Playfair Display', serif">Magazine Serif</option>
+                  <option value="'Orbitron', sans-serif">Futuristic</option>
+                  <option value="'Bangers', sans-serif">Comic Bold</option>
+                </select>
+                <input id="tbColorPicker" type="color" value="#fff4cc" class="w-full h-7 rounded-lg bg-transparent border border-white/25 cursor-pointer" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Text Size</span><span id="tbSizeVal" class="font-mono text-white">120</span></div>
+                  <input id="tbSizeBar" type="range" min="32" max="220" step="2" value="120" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Opacity</span><span id="tbOpVal" class="font-mono text-white">95%</span></div>
+                  <input id="tbOpBar" type="range" min="15" max="100" step="1" value="95" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Pos X</span><span id="tbXVal" class="font-mono text-white">50%</span></div>
+                  <input id="tbXBar" type="range" min="5" max="95" step="1" value="50" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Pos Y</span><span id="tbYVal" class="font-mono text-white">46%</span></div>
+                  <input id="tbYBar" type="range" min="8" max="92" step="1" value="46" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center">
+                <div>
+                  <div class="flex justify-between text-[9px] text-zinc-400"><span>Tilt Angle</span><span id="tbRotVal" class="font-mono text-white">0&deg;</span></div>
+                  <input id="tbRotBar" type="range" min="-45" max="45" step="1" value="0" />
+                </div>
+                <label class="flex items-center justify-between text-[10px] text-zinc-300 bg-white/[0.04] px-2 py-1.5 rounded-lg border border-white/10 cursor-pointer select-none">
+                  <span>Outline Only</span>
+                  <input id="chkTbStrokeOnly" type="checkbox" class="w-3.5 h-3.5 accent-amber-400 cursor-pointer" />
+                </label>
+              </div>
+              <p class="text-[9.5px] text-zinc-400 leading-relaxed">Tip: Use <strong>Sensitivity</strong> or the <strong>+ Keep / - Erase</strong> brush above to fine-tune which parts of your subject sit in front of the text!</p>
+            </div>
+          </div>
+        </section>
+
         <section id="psLrSuiteSection" class="space-y-3 border-t border-white/10 pt-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Pro Color &amp; Retouch Suite</span>
@@ -2486,7 +2919,7 @@
 
       <footer class="pt-2 pb-1 text-center text-[11px] text-zinc-500 leading-relaxed">
         <p>Made and Developed by Abhyuday Sharma (Pixelate)</p>
-        <p class="text-zinc-400">If suggestions, write us at <a href="mailto:pixelatestudio@gmail.com" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-400/30">pixelatestudio@gmail.com</a></p>
+        <p class="text-zinc-400">If suggestions, write us at <a href="mailto:pixelatestudios79@gmail.com" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-400/30">pixelatestudios79@gmail.com</a></p>
       </footer>
     </aside>
   </div>
@@ -4864,15 +5297,16 @@
       const ih = iconRect.height > 0 ? iconRect.height : 144;
 
       // Sample target pixel coordinates for "Greetings [name]"
+      const isMobile = w < 640;
       const greetingText = `Greetings ${name}`;
       const off = document.createElement("canvas");
-      const maxTextW = Math.min(w * 0.88, 680);
-      const offW = Math.max(260, Math.round(maxTextW));
-      const offH = 120;
+      const maxTextW = Math.min(w * 0.90, 680);
+      const offW = Math.max(240, Math.round(maxTextW));
+      const offH = isMobile ? 84 : 120;
       off.width = offW;
       off.height = offH;
       const octx = off.getContext("2d");
-      let fSize = Math.min(48, Math.max(24, Math.floor(offW / Math.max(8, greetingText.length * 0.62))));
+      let fSize = Math.min(isMobile ? 34 : 48, Math.max(isMobile ? 20 : 24, Math.floor(offW / Math.max(8, greetingText.length * 0.62))));
       octx.font = `800 ${fSize}px 'Inter', system-ui, sans-serif`;
       while (fSize > 16 && octx.measureText(greetingText).width > offW - 24) {
         fSize -= 2;
@@ -6415,7 +6849,7 @@
       const a = imgState.adj;
       const activeCinema = imgState.cinema || "none";
       const needBlurSmall = a.sharpness > 0 || a.noiseReduction > 0 || imgState.style === "pencil_sketch" || imgState.style === "pen_sketch";
-      const isComicCinema = activeCinema === "invincible" || activeCinema === "spiderverse";
+      const isComicCinema = activeCinema === "invincible" || activeCinema === "spiderverse" || activeCinema === "loki";
       const needBlurWide = a.definition > 0 || isComicCinema;
       const blur1 = needBlurSmall ? computeBoxBlurRGBA(d, outW, outH, 1) : null;
       const blurWide = needBlurWide ? computeBoxBlurRGBA(d, outW, outH, isComicCinema ? 3 : 4) : null;
@@ -6435,7 +6869,7 @@
             sobelMap[r0 + x] = Math.hypot(gx, gy);
           }
         }
-        if (activeCinema === "spiderverse") {
+        if (activeCinema === "spiderverse" || activeCinema === "loki") {
           spiderChromaCopy = new Uint8ClampedArray(d);
         }
       }
@@ -6648,8 +7082,21 @@
         }
       }
 
+      if (typeof applySocialColorAndFocusPass === "function") {
+        applySocialColorAndFocusPass(ctx, outW, outH);
+      }
       if (typeof applyPhotoshopLightroomPass === "function") {
         applyPhotoshopLightroomPass(ctx, outW, outH);
+      }
+
+      if (typeof applyCutoutAndBehindTextPass === "function") {
+        applyCutoutAndBehindTextPass(ctx, outW, outH);
+      }
+
+      if (typeof applySocialOverlayAndFramePass === "function") {
+        applySocialOverlayAndFramePass(ctx, outW, outH);
+        outW = ctx.canvas.width;
+        outH = ctx.canvas.height;
       }
       if (activeStudio === "videos" && typeof applyProVideoPostFX === "function") {
         applyProVideoPostFX(ctx, outW, outH);
@@ -7202,6 +7649,7 @@
       inception: "INCEPTION", budapest: "The Grand Budapest Hotel",
       interstellar: "INTERSTELLAR", sincity: "SIN CITY", invincible: "INVINCIBLE",
       spiderverse: "SPIDER-MAN: BEYOND THE SPIDER-VERSE",
+      loki: "LOKI (TVA SACRED TIMELINE)",
     };
 
     const imgCinemaIntensityBar = document.getElementById("imgCinemaIntensityBar");
@@ -7350,6 +7798,48 @@
             sb * (1 - lineDark) + 0.07 * lineDark,
           ];
         }
+
+        case "loki": {
+          // Loki Series Graphics: TVA deep emerald-teal shadows, vintage brass-gold highlights,
+          // subtle Temporal Loom time-slipping prism aura on edges, soft halation & 35mm grain
+          let [lr, lg, lb] = ctr(r, g, b, 1.24);
+          [lr, lg, lb] = sat(lr, lg, lb, 0.86);
+
+          // Soft incandescent TVA bloom from blurred highlights
+          const bloomL = 0.299 * blurWideR + 0.587 * blurWideG + 0.114 * blurWideB;
+          const halation = smoothstep(0.54, 1.0, bloomL) * 0.22;
+
+          // Deep emerald-green shadows + warm vintage brass/gold TVA highlights
+          let tr = lr * 0.88 + hi * 0.18 - lo * 0.08 + halation * 0.95;
+          let tg = lg * 1.08 + hi * 0.13 + lo * 0.05 + halation * 1.12;
+          let tb = lb * 0.80 - hi * 0.08 + lo * 0.04 + halation * 0.42;
+
+          // Sacred Timeline subtle emerald/gold temporal prism slip on strong contours
+          const edgeAura = smoothstep(0.16, 0.52, sobelEdge);
+          if (edgeAura > 0.02) {
+            const slipShift = clamp(Math.abs(chR - chB) * 1.4, 0, 1);
+            tr += edgeAura * (0.12 + 0.18 * slipShift);
+            tg += edgeAura * (0.34 + 0.22 * slipShift);
+            tb += edgeAura * 0.14;
+          }
+
+          // Subtle glowing Sacred Timeline thread arcs near top/bottom atmospheric edges
+          const ny = y / Math.max(1, h);
+          const nx = x / Math.max(1, w);
+          const wave1 = Math.abs(ny - (0.16 + 0.05 * Math.sin(nx * 5.2 + 0.6)));
+          const wave2 = Math.abs(ny - (0.84 + 0.05 * Math.cos(nx * 4.6 - 0.8)));
+          const strand = (Math.exp(-Math.pow(wave1 / 0.008, 2)) + Math.exp(-Math.pow(wave2 / 0.008, 2))) * 0.24 * (1 - 0.55 * l);
+
+          // Vintage 1970s TVA monitor micro-scanline + 35mm organic film grain
+          const scan = (y % 3 === 0) ? -0.015 : 0.008;
+          const gN = grain * 0.045;
+          return [
+            clamp(tr + strand * 0.55 + gN + scan, 0, 1),
+            clamp(tg + strand * 1.15 + gN + scan, 0, 1),
+            clamp(tb + strand * 0.45 + gN + scan, 0, 1),
+          ];
+        }
+
         default:
           return [r, g, b];
       }
@@ -7584,7 +8074,7 @@
           if (!vidState.hasUploadedVideo) vidState.demoTime = (vidState.demoTime + Math.max(dt, 0.04)) % vidState.duration;
           updateVidFrameCanvas(vidState.demoTime);
           imgState.source = vidFrameCanvas;
-          const isHeavy = imgState.cinema === "invincible" || imgState.cinema === "spiderverse" || imgState.renderMode !== "normal" || imgState.style === "pencil_sketch" || imgState.style === "pen_sketch";
+          const isHeavy = imgState.cinema === "invincible" || imgState.cinema === "spiderverse" || imgState.cinema === "loki" || imgState.renderMode !== "normal" || imgState.style === "pencil_sketch" || imgState.style === "pen_sketch";
           renderImageStudio(isHeavy ? 420 : 520, imgCanvas);
           syncVidPlaybackUI();
         }
@@ -11243,6 +11733,1131 @@
         trendState.exporting = false; trendRecBadge.classList.add("hidden"); btnPicaExportLoopMp4.disabled = false;
       }
     });
+
+    // =========================================================================
+    // SOCIAL PHOTO & STORY KIT ENGINE (LUX, 12 FEED FILTERS, FADE, TILT-SHIFT,
+    // SPLIT COLOR TINT, STORY TEXT / LOCATION / MUSIC / TIME BADGES & NO-CROP FIT)
+    // =========================================================================
+    const btnSocialLuxQuick = document.getElementById("btnSocialLuxQuick");
+    const btnSocialKitCollapse = document.getElementById("btnSocialKitCollapse");
+    const socialKitBody = document.getElementById("socialKitBody");
+    const skTabFilters = document.getElementById("skTabFilters");
+    const skTabFocus = document.getElementById("skTabFocus");
+    const skTabStory = document.getElementById("skTabStory");
+    const skTabFrame = document.getElementById("skTabFrame");
+    const skPanelFilters = document.getElementById("skPanelFilters");
+    const skPanelFocus = document.getElementById("skPanelFocus");
+    const skPanelStory = document.getElementById("skPanelStory");
+    const skPanelFrame = document.getElementById("skPanelFrame");
+
+    const skLuxBar = document.getElementById("skLuxBar");
+    const skLuxVal = document.getElementById("skLuxVal");
+    const skFadeBar = document.getElementById("skFadeBar");
+    const skFadeVal = document.getElementById("skFadeVal");
+    const skFilterStrBar = document.getElementById("skFilterStrBar");
+    const skFilterStrVal = document.getElementById("skFilterStrVal");
+
+    const skTiltBlurBar = document.getElementById("skTiltBlurBar");
+    const skTiltBlurVal = document.getElementById("skTiltBlurVal");
+    const skTiltSizeBar = document.getElementById("skTiltSizeBar");
+    const skTiltSizeVal = document.getElementById("skTiltSizeVal");
+    const skTiltXBar = document.getElementById("skTiltXBar");
+    const skTiltXVal = document.getElementById("skTiltXVal");
+    const skTiltYBar = document.getElementById("skTiltYBar");
+    const skTiltYVal = document.getElementById("skTiltYVal");
+    const skTintStrBar = document.getElementById("skTintStrBar");
+    const skTintStrVal = document.getElementById("skTintStrVal");
+    const btnSkTintReset = document.getElementById("btnSkTintReset");
+
+    const skStoryTextIn = document.getElementById("skStoryTextIn");
+    const skStoryStyleSel = document.getElementById("skStoryStyleSel");
+    const skStoryColPicker = document.getElementById("skStoryColPicker");
+    const skTxtSzBar = document.getElementById("skTxtSzBar");
+    const skTxtSzVal = document.getElementById("skTxtSzVal");
+    const skTxtXBar = document.getElementById("skTxtXBar");
+    const skTxtXVal = document.getElementById("skTxtXVal");
+    const skTxtYBar = document.getElementById("skTxtYBar");
+    const skTxtYVal = document.getElementById("skTxtYVal");
+    const chkSkLoc = document.getElementById("chkSkLoc");
+    const skLocIn = document.getElementById("skLocIn");
+    const chkSkMusic = document.getElementById("chkSkMusic");
+    const skMusicIn = document.getElementById("skMusicIn");
+    const chkSkTime = document.getElementById("chkSkTime");
+    const skStickerIn = document.getElementById("skStickerIn");
+    const btnSkStampMode = document.getElementById("btnSkStampMode");
+    const btnSkClearStamps = document.getElementById("btnSkClearStamps");
+
+    const skPadBar = document.getElementById("skPadBar");
+    const skPadVal = document.getElementById("skPadVal");
+    const skBgBlurBar = document.getElementById("skBgBlurBar");
+    const skBgBlurVal = document.getElementById("skBgBlurVal");
+    const skPolaroidCap = document.getElementById("skPolaroidCap");
+
+    const socialKit = {
+      lux: 0,
+      fade: 0,
+      filter: "none",
+      filterStr: 85,
+      tiltMode: "none", // none | radial | linear
+      tiltBlur: 8,
+      tiltSize: 34,
+      tiltX: 50,
+      tiltY: 50,
+      shadowTint: "",
+      highTint: "",
+      tintStr: 45,
+      storyText: "",
+      storyStyle: "modern",
+      storyColor: "#ffffff",
+      txtSize: 34,
+      txtX: 50,
+      txtY: 50,
+      showLoc: false,
+      locText: "NEW DELHI, IN",
+      showMusic: false,
+      musicText: "Midnight City — M83",
+      showTime: false,
+      stampMode: false,
+      stamps: [],
+      frameMode: "none", // none | fit_4_5 | fit_9_16 | fit_1_1 | white_border | polaroid | black_border
+      framePad: 8,
+      bgBlur: 18,
+      polaroidCap: "",
+    };
+
+    const skBlurCanvas = document.createElement("canvas");
+    const skMaskCanvas = document.createElement("canvas");
+    const skFrameCopy = document.createElement("canvas");
+
+    function applySocialFilterPixel(r, g, b, key) {
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      const hi = smoothstep(0.45, 0.96, l);
+      const lo = smoothstep(0.55, 0.04, l);
+      const sat = (rr, gg, bb, f) => [l + (rr - l) * f, l + (gg - l) * f, l + (bb - l) * f];
+      const ctr = (rr, gg, bb, f) => [(rr - 0.5) * f + 0.5, (gg - 0.5) * f + 0.5, (bb - 0.5) * f + 0.5];
+
+      switch (key) {
+        case "bright_pop": {
+          let [cr, cg, cb] = ctr(r, g, b, 1.24);
+          [cr, cg, cb] = sat(cr, cg, cb, 1.26);
+          return [cr + hi * 0.04 - lo * 0.04, cg + hi * 0.05 + lo * 0.02, cb + hi * 0.03 + lo * 0.09];
+        }
+        case "golden_glow": {
+          let [cr, cg, cb] = sat(r, g, b, 1.32);
+          [cr, cg, cb] = ctr(cr, cg, cb, 1.15);
+          return [cr * 1.09 + hi * 0.07, cg * 1.04 + hi * 0.03, cb * 0.92 + lo * 0.05];
+        }
+        case "airy_pastel": {
+          let [cr, cg, cb] = sat(r * 1.04 + 0.03, g * 1.07 + 0.04, b * 1.06 + 0.04, 0.92);
+          return ctr(cr, cg, cb, 0.95);
+        }
+        case "soft_matte": {
+          let [cr, cg, cb] = sat(r, g, b, 0.78);
+          return [cr * 0.84 + 0.12 + hi * 0.04, cg * 0.85 + 0.11 + hi * 0.03, cb * 0.86 + 0.10];
+        }
+        case "clean_ctr": {
+          let [cr, cg, cb] = ctr(r, g, b, 1.16);
+          [cr, cg, cb] = sat(cr, cg, cb, 0.90);
+          return [cr * 1.05, cg * 1.00, cb * 0.96];
+        }
+        case "pastel_dream": {
+          let [cr, cg, cb] = sat(r, g, b, 0.76);
+          return [cr * 0.92 + 0.09, cg * 0.89 + 0.07, cb * 0.94 + 0.10];
+        }
+        case "forest_haze": {
+          let [cr, cg, cb] = sat(r, g, b, 0.88);
+          return [cr * 0.95 + 0.03, cg * 1.04 + 0.05 * lo, cb * 1.02 + 0.06 * lo];
+        }
+        case "sunlit_fade": {
+          let [cr, cg, cb] = ctr(r, g, b, 1.08);
+          return [cr * 1.08 + 0.07, cg * 1.04 + 0.05, cb * 0.86 + 0.06];
+        }
+        case "rich_punch": {
+          let [cr, cg, cb] = ctr(r, g, b, 1.38);
+          return sat(cr, cg, cb, 1.34);
+        }
+        case "silvery_noir": {
+          const bw = clamp((l - 0.46) * 1.32 + 0.50, 0, 1);
+          return [bw * 0.97, bw * 0.99, bw * 1.03];
+        }
+        case "dusty_retro": {
+          let [cr, cg, cb] = sat(r, g, b, 0.74);
+          return [cr * 0.92 + 0.11, cg * 0.88 + 0.09, cb * 0.80 + 0.09];
+        }
+        case "dreamy_dusk": {
+          let [cr, cg, cb] = sat(r, g, b, 0.72);
+          return [cr * 0.94 + hi * 0.08 + 0.04, cg * 0.90 + hi * 0.05 + 0.03, cb * 0.86 + lo * 0.08 + 0.05];
+        }
+        default:
+          return [r, g, b];
+      }
+    }
+
+    function applySocialColorAndFocusPass(ctx, w, h) {
+      const hasLux = socialKit.lux > 0;
+      const hasFade = socialKit.fade > 0;
+      const hasFilt = socialKit.filter !== "none" && socialKit.filterStr > 0;
+      const hasTint = socialKit.tintStr > 0 && (!!socialKit.shadowTint || !!socialKit.highTint);
+
+      if (hasLux || hasFade || hasFilt || hasTint) {
+        const id = ctx.getImageData(0, 0, w, h);
+        const d = id.data;
+        const luxA = socialKit.lux / 100;
+        const fadeA = socialKit.fade / 100;
+        const filtA = hasFilt ? socialKit.filterStr / 100 : 0;
+        const tintA = hasTint ? (socialKit.tintStr / 100) * 0.45 : 0;
+        const sRgb = socialKit.shadowTint ? (hexToRgb(socialKit.shadowTint) || [0, 0, 0]).map(v => v / 255) : null;
+        const hRgb = socialKit.highTint ? (hexToRgb(socialKit.highTint) || [255, 255, 255]).map(v => v / 255) : null;
+
+        for (let i = 0; i < w * h; i++) {
+          const i4 = i * 4;
+          let r = d[i4] / 255, g = d[i4 + 1] / 255, b = d[i4 + 2] / 255;
+
+          if (hasLux) {
+            const l0 = 0.299 * r + 0.587 * g + 0.114 * b;
+            // Lift shadows, punch midtone clarity, gently enrich color
+            const lift = luxA * 0.24 * (1 - l0) * (1 - l0);
+            r = (r + lift - 0.5) * (1 + luxA * 0.22) + 0.5;
+            g = (g + lift - 0.5) * (1 + luxA * 0.22) + 0.5;
+            b = (b + lift - 0.5) * (1 + luxA * 0.22) + 0.5;
+            const l1 = 0.299 * r + 0.587 * g + 0.114 * b;
+            const vBoost = 1 + luxA * 0.24;
+            r = l1 + (r - l1) * vBoost;
+            g = l1 + (g - l1) * vBoost;
+            b = l1 + (b - l1) * vBoost;
+          }
+
+          if (hasFilt) {
+            r = clamp(r, 0, 1); g = clamp(g, 0, 1); b = clamp(b, 0, 1);
+            const [fr, fg, fb] = applySocialFilterPixel(r, g, b, socialKit.filter);
+            r = mixVal(r, fr, filtA);
+            g = mixVal(g, fg, filtA);
+            b = mixVal(b, fb, filtA);
+          }
+
+          if (hasTint) {
+            const lm = clamp(0.299 * r + 0.587 * g + 0.114 * b, 0, 1);
+            if (sRgb) {
+              const wS = (1 - lm) * (1 - lm) * tintA;
+              r = mixVal(r, sRgb[0], wS); g = mixVal(g, sRgb[1], wS); b = mixVal(b, sRgb[2], wS);
+            }
+            if (hRgb) {
+              const wH = lm * lm * tintA;
+              r = mixVal(r, hRgb[0], wH); g = mixVal(g, hRgb[1], wH); b = mixVal(b, hRgb[2], wH);
+            }
+          }
+
+          if (hasFade) {
+            // Classic lifted-blacks film matte fade
+            const floor = fadeA * 0.20;
+            const keep = 1 - fadeA * 0.18;
+            r = r * keep + floor;
+            g = g * keep + floor;
+            b = b * keep + floor * 1.04;
+          }
+
+          d[i4] = Math.round(clamp(r, 0, 1) * 255);
+          d[i4 + 1] = Math.round(clamp(g, 0, 1) * 255);
+          d[i4 + 2] = Math.round(clamp(b, 0, 1) * 255);
+        }
+        ctx.putImageData(id, 0, 0);
+      }
+
+      // Tilt-Shift Depth Blur (Hardware-accelerated radial circle or linear miniature band)
+      if (socialKit.tiltMode !== "none") {
+        skBlurCanvas.width = w; skBlurCanvas.height = h;
+        const bctx = skBlurCanvas.getContext("2d");
+        const pxBlur = Math.max(1, Math.round(socialKit.tiltBlur * (Math.max(w, h) / 720)));
+        bctx.clearRect(0, 0, w, h);
+        bctx.filter = `blur(${pxBlur}px)`;
+        bctx.drawImage(ctx.canvas, 0, 0, w, h);
+        bctx.filter = "none";
+
+        skMaskCanvas.width = w; skMaskCanvas.height = h;
+        const mctx = skMaskCanvas.getContext("2d");
+        mctx.clearRect(0, 0, w, h);
+        const cx = (socialKit.tiltX / 100) * w;
+        const cy = (socialKit.tiltY / 100) * h;
+        const sz = (socialKit.tiltSize / 100) * Math.min(w, h);
+
+        let grad;
+        if (socialKit.tiltMode === "radial") {
+          grad = mctx.createRadialGradient(cx, cy, sz * 0.42, cx, cy, sz * 1.45);
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(1, "rgba(0,0,0,1)");
+        } else {
+          const half = Math.max(12, sz * 0.55);
+          const feather = Math.max(24, sz * 0.85);
+          grad = mctx.createLinearGradient(0, clamp(cy - half - feather, 0, h), 0, clamp(cy + half + feather, 0, h));
+          grad.addColorStop(0.0, "rgba(0,0,0,1)");
+          grad.addColorStop(0.32, "rgba(0,0,0,0)");
+          grad.addColorStop(0.68, "rgba(0,0,0,0)");
+          grad.addColorStop(1.0, "rgba(0,0,0,1)");
+        }
+        mctx.fillStyle = grad;
+        mctx.fillRect(0, 0, w, h);
+
+        bctx.globalCompositeOperation = "destination-in";
+        bctx.drawImage(skMaskCanvas, 0, 0);
+        bctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(skBlurCanvas, 0, 0);
+      }
+    }
+
+    function applySocialOverlayAndFramePass(ctx, w, h) {
+      // 1. Optional No-Crop Blur-Fit or Gallery / Polaroid Frame
+      if (socialKit.frameMode !== "none") {
+        skFrameCopy.width = w; skFrameCopy.height = h;
+        skFrameCopy.getContext("2d").drawImage(ctx.canvas, 0, 0);
+        const padFrac = socialKit.framePad / 100;
+        const maxSide = Math.max(w, h);
+        let nw = w, nh = h;
+
+        if (socialKit.frameMode === "fit_4_5") {
+          nh = Math.floor(maxSide / 2) * 2;
+          nw = Math.floor((nh * 0.8) / 2) * 2;
+        } else if (socialKit.frameMode === "fit_9_16") {
+          nh = Math.floor(maxSide / 2) * 2;
+          nw = Math.floor((nh * (9 / 16)) / 2) * 2;
+        } else if (socialKit.frameMode === "fit_1_1") {
+          nw = nh = Math.floor(maxSide / 2) * 2;
+        } else if (socialKit.frameMode === "polaroid") {
+          const p = Math.round(Math.min(w, h) * padFrac);
+          nw = Math.floor((w + p * 2) / 2) * 2;
+          nh = Math.floor((h + p * 3.8) / 2) * 2;
+        } else {
+          const p = Math.round(Math.min(w, h) * padFrac);
+          nw = Math.floor((w + p * 2) / 2) * 2;
+          nh = Math.floor((h + p * 2) / 2) * 2;
+        }
+
+        ctx.canvas.width = nw;
+        ctx.canvas.height = nh;
+        w = nw; h = nh;
+
+        if (socialKit.frameMode.startsWith("fit_")) {
+          // Heavily blurred zoomed background + crisp centered photo
+          const cover = Math.max(nw / skFrameCopy.width, nh / skFrameCopy.height) * 1.12;
+          const bw = skFrameCopy.width * cover, bh = skFrameCopy.height * cover;
+          ctx.save();
+          ctx.filter = `blur(${Math.max(4, Math.round(socialKit.bgBlur * (nw / 540)))}px) brightness(0.74)`;
+          ctx.drawImage(skFrameCopy, (nw - bw) * 0.5, (nh - bh) * 0.5, bw, bh);
+          ctx.filter = "none";
+          ctx.restore();
+
+          const inset = Math.round(Math.min(nw, nh) * (padFrac * 0.65));
+          const availW = nw - inset * 2, availH = nh - inset * 2;
+          const fit = Math.min(availW / skFrameCopy.width, availH / skFrameCopy.height);
+          const dw = skFrameCopy.width * fit, dh = skFrameCopy.height * fit;
+          const dx = (nw - dw) * 0.5, dy = (nh - dh) * 0.5;
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.58)";
+          ctx.shadowBlur = Math.round(Math.min(nw, nh) * 0.045);
+          drawRoundRectPath(ctx, dx, dy, dw, dh, Math.round(Math.min(dw, dh) * 0.03));
+          ctx.fillStyle = "#000000"; ctx.fill();
+          ctx.clip();
+          ctx.drawImage(skFrameCopy, dx, dy, dw, dh);
+          ctx.restore();
+        } else {
+          const isBlack = socialKit.frameMode === "black_border";
+          ctx.fillStyle = isBlack ? "#0b0a10" : "#f8f5ee";
+          ctx.fillRect(0, 0, nw, nh);
+          const p = Math.round(Math.min(skFrameCopy.width, skFrameCopy.height) * padFrac);
+          const dx = Math.round((nw - skFrameCopy.width) * 0.5);
+          const dy = socialKit.frameMode === "polaroid" ? p : Math.round((nh - skFrameCopy.height) * 0.5);
+          ctx.drawImage(skFrameCopy, dx, dy, skFrameCopy.width, skFrameCopy.height);
+          if (socialKit.frameMode === "polaroid" && socialKit.polaroidCap.trim()) {
+            const chinCenterY = dy + skFrameCopy.height + (nh - (dy + skFrameCopy.height)) * 0.5;
+            ctx.fillStyle = "#262320";
+            ctx.font = `italic 700 ${Math.max(14, Math.round(nw * 0.044))}px 'Playfair Display', Georgia, serif`;
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(socialKit.polaroidCap.trim(), nw * 0.5, chinCenterY);
+          }
+        }
+      }
+
+      // 2. Story Text Overlay (5 Iconic Styles)
+      if (socialKit.storyText.trim()) {
+        const str = socialKit.storyText.trim();
+        const fs = Math.max(14, Math.round(socialKit.txtSize * (Math.min(w, h) / 540)));
+        const tx = Math.round((socialKit.txtX / 100) * w);
+        const ty = Math.round((socialKit.txtY / 100) * h);
+        ctx.save();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        if (socialKit.storyStyle === "strong") {
+          ctx.font = `900 ${fs}px 'Anton', Impact, sans-serif`;
+          const up = str.toUpperCase();
+          const tw = ctx.measureText(up).width + fs * 0.72;
+          const th = fs * 1.38;
+          drawRoundRectPath(ctx, tx - tw * 0.5, ty - th * 0.5, tw, th, Math.round(fs * 0.28));
+          ctx.fillStyle = socialKit.storyColor; ctx.fill();
+          const rgb = hexToRgb(socialKit.storyColor) || [255, 255, 255];
+          const isLight = (rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114) > 145;
+          ctx.fillStyle = isLight ? "#0b0a12" : "#ffffff";
+          ctx.fillText(up, tx, ty + fs * 0.03);
+        } else if (socialKit.storyStyle === "neon") {
+          ctx.font = `800 ${fs}px 'Orbitron', sans-serif`;
+          ctx.shadowColor = socialKit.storyColor; ctx.shadowBlur = Math.round(fs * 0.65);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(str, tx, ty);
+          ctx.fillStyle = socialKit.storyColor;
+          ctx.globalAlpha = 0.75;
+          ctx.fillText(str, tx, ty);
+        } else if (socialKit.storyStyle === "typewriter") {
+          ctx.font = `700 ${Math.round(fs * 0.82)}px 'JetBrains Mono', monospace`;
+          const tw = ctx.measureText(str).width + fs * 0.7;
+          const th = fs * 1.28;
+          drawRoundRectPath(ctx, tx - tw * 0.5, ty - th * 0.5, tw, th, 6);
+          ctx.fillStyle = "rgba(10, 9, 16, 0.78)"; ctx.fill();
+          ctx.fillStyle = socialKit.storyColor;
+          ctx.fillText(str, tx, ty);
+        } else if (socialKit.storyStyle === "classic") {
+          ctx.font = `italic 700 ${fs}px 'Playfair Display', Georgia, serif`;
+          ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 10;
+          ctx.fillStyle = socialKit.storyColor;
+          ctx.fillText(str, tx, ty);
+        } else {
+          ctx.font = `800 ${fs}px 'Space Grotesk', Inter, sans-serif`;
+          ctx.lineWidth = Math.max(2, Math.round(fs * 0.11));
+          ctx.strokeStyle = "rgba(0,0,0,0.68)";
+          ctx.strokeText(str, tx, ty);
+          ctx.fillStyle = socialKit.storyColor;
+          ctx.fillText(str, tx, ty);
+        }
+        ctx.restore();
+      }
+
+      // 3. Interactive Story Badges (Location Tag, Music Card, Live Time Pill)
+      const sc = Math.min(w, h) / 540;
+      if (socialKit.showLoc && socialKit.locText.trim()) {
+        const lbl = `📍 ${socialKit.locText.trim().toUpperCase()}`;
+        const fs = Math.max(11, Math.round(13 * sc));
+        ctx.save();
+        ctx.font = `800 ${fs}px 'Space Grotesk', sans-serif`;
+        const tw = ctx.measureText(lbl).width + 22 * sc;
+        const th = fs * 2.05;
+        const bx = Math.round(18 * sc), by = Math.round(18 * sc);
+        drawRoundRectPath(ctx, bx, by, tw, th, th * 0.5);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)"; ctx.fill();
+        ctx.fillStyle = "#18141c";
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(lbl, bx + 11 * sc, by + th * 0.52);
+        ctx.restore();
+      }
+
+      if (socialKit.showTime) {
+        const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const fs = Math.max(12, Math.round(15 * sc));
+        ctx.save();
+        ctx.font = `800 ${fs}px 'JetBrains Mono', monospace`;
+        const tw = ctx.measureText(tStr).width + 20 * sc;
+        const th = fs * 1.85;
+        const bx = w - tw - Math.round(18 * sc), by = Math.round(18 * sc);
+        drawRoundRectPath(ctx, bx, by, tw, th, 10 * sc);
+        ctx.fillStyle = "rgba(12, 10, 20, 0.72)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(tStr, bx + tw * 0.5, by + th * 0.52);
+        ctx.restore();
+      }
+
+      if (socialKit.showMusic && socialKit.musicText.trim()) {
+        const parts = socialKit.musicText.split(/—|-/).map(s => s.trim());
+        const song = parts[0] || "Now Playing";
+        const artist = parts[1] || "Audio Track";
+        const fs1 = Math.max(11, Math.round(13 * sc));
+        const fs2 = Math.max(9, Math.round(10 * sc));
+        ctx.save();
+        ctx.font = `800 ${fs1}px 'Inter', sans-serif`;
+        const maxTw = Math.max(ctx.measureText(song).width, ctx.measureText(artist).width);
+        const iconBox = Math.round(32 * sc);
+        const cardW = Math.min(w - 36 * sc, iconBox + maxTw + 28 * sc);
+        const cardH = Math.round(44 * sc);
+        const bx = Math.round(18 * sc), by = h - cardH - Math.round(18 * sc);
+        drawRoundRectPath(ctx, bx, by, cardW, cardH, 12 * sc);
+        ctx.fillStyle = "rgba(14, 12, 24, 0.78)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.stroke();
+
+        // Mini gradient cover art square
+        const grad = ctx.createLinearGradient(bx + 6 * sc, by + 6 * sc, bx + 6 * sc + iconBox, by + 6 * sc + iconBox);
+        grad.addColorStop(0, "#f59e0b"); grad.addColorStop(1, "#ec4899");
+        drawRoundRectPath(ctx, bx + 6 * sc, by + 6 * sc, iconBox, iconBox, 8 * sc);
+        ctx.fillStyle = grad; ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 ${Math.round(16 * sc)}px Inter, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("🎵", bx + 6 * sc + iconBox * 0.5, by + 6 * sc + iconBox * 0.52);
+
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 ${fs1}px 'Inter', sans-serif`;
+        ctx.fillText(song, bx + iconBox + 14 * sc, by + cardH * 0.36);
+        ctx.fillStyle = "rgba(255,255,255,0.68)";
+        ctx.font = `500 ${fs2}px 'Inter', sans-serif`;
+        ctx.fillText(artist, bx + iconBox + 14 * sc, by + cardH * 0.68);
+        ctx.restore();
+      }
+
+      // 4. User Tap-to-Stamp Story Stickers
+      if (socialKit.stamps.length) {
+        ctx.save();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `700 ${Math.round(34 * sc)}px 'Inter', sans-serif`;
+        for (const st of socialKit.stamps) {
+          ctx.fillText(st.txt, st.rx * w, st.ry * h);
+        }
+        ctx.restore();
+      }
+    }
+
+    // --- UI WIRING ---
+    btnSocialKitCollapse.addEventListener("click", () => socialKitBody.classList.toggle("hidden"));
+    function setSocialKitTab(tab) {
+      const act = "py-1.5 px-1 rounded-lg text-[10px] font-semibold transition bg-white/15 text-white shadow";
+      const idl = "py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-zinc-400 hover:text-white";
+      skTabFilters.className = tab === "filters" ? act : idl;
+      skTabFocus.className = tab === "focus" ? act : idl;
+      skTabStory.className = tab === "story" ? act : idl;
+      skTabFrame.className = tab === "frame" ? act : idl;
+      skPanelFilters.classList.toggle("hidden", tab !== "filters");
+      skPanelFocus.classList.toggle("hidden", tab !== "focus");
+      skPanelStory.classList.toggle("hidden", tab !== "story");
+      skPanelFrame.classList.toggle("hidden", tab !== "frame");
+    }
+    skTabFilters.addEventListener("click", () => setSocialKitTab("filters"));
+    skTabFocus.addEventListener("click", () => setSocialKitTab("focus"));
+    skTabStory.addEventListener("click", () => setSocialKitTab("story"));
+    skTabFrame.addEventListener("click", () => setSocialKitTab("frame"));
+
+    function syncLuxUI() {
+      skLuxBar.value = String(socialKit.lux);
+      skLuxVal.textContent = `${socialKit.lux}%`;
+      btnSocialLuxQuick.classList.toggle("lux-pill-active", socialKit.lux > 0);
+    }
+    btnSocialLuxQuick.addEventListener("click", () => {
+      socialKit.lux = socialKit.lux > 0 ? 0 : 55;
+      syncLuxUI();
+      scheduleImageRender();
+      showToast(socialKit.lux > 0 ? "Lux Auto-Enhance ON (55%)" : "Lux Auto-Enhance OFF");
+    });
+    skLuxBar.addEventListener("input", () => { socialKit.lux = Number(skLuxBar.value); syncLuxUI(); scheduleImageRender(); });
+    skFadeBar.addEventListener("input", () => { socialKit.fade = Number(skFadeBar.value); skFadeVal.textContent = `${socialKit.fade}%`; scheduleImageRender(); });
+    skFilterStrBar.addEventListener("input", () => { socialKit.filterStr = Number(skFilterStrBar.value); skFilterStrVal.textContent = `${socialKit.filterStr}%`; scheduleImageRender(); });
+    document.querySelectorAll(".sk-filt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        socialKit.filter = btn.dataset.skfilt;
+        document.querySelectorAll(".sk-filt-btn").forEach(b => b.classList.toggle("chip-active", b === btn));
+        scheduleImageRender();
+      });
+    });
+
+    document.querySelectorAll(".sk-tilt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        socialKit.tiltMode = btn.dataset.tilt;
+        document.querySelectorAll(".sk-tilt-btn").forEach(b => b.classList.toggle("chip-active", b === btn));
+        scheduleImageRender();
+      });
+    });
+    skTiltBlurBar.addEventListener("input", () => { socialKit.tiltBlur = Number(skTiltBlurBar.value); skTiltBlurVal.textContent = `${socialKit.tiltBlur}px`; scheduleImageRender(); });
+    skTiltSizeBar.addEventListener("input", () => { socialKit.tiltSize = Number(skTiltSizeBar.value); skTiltSizeVal.textContent = `${socialKit.tiltSize}%`; scheduleImageRender(); });
+    skTiltXBar.addEventListener("input", () => { socialKit.tiltX = Number(skTiltXBar.value); skTiltXVal.textContent = `${socialKit.tiltX}%`; scheduleImageRender(); });
+    skTiltYBar.addEventListener("input", () => { socialKit.tiltY = Number(skTiltYBar.value); skTiltYVal.textContent = `${socialKit.tiltY}%`; scheduleImageRender(); });
+
+    document.querySelectorAll(".sk-stint-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        socialKit.shadowTint = btn.dataset.stint;
+        document.querySelectorAll(".sk-stint-btn").forEach(b => b.classList.toggle("active", b === btn));
+        scheduleImageRender();
+      });
+    });
+    document.querySelectorAll(".sk-htint-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        socialKit.highTint = btn.dataset.htint;
+        document.querySelectorAll(".sk-htint-btn").forEach(b => b.classList.toggle("active", b === btn));
+        scheduleImageRender();
+      });
+    });
+    skTintStrBar.addEventListener("input", () => { socialKit.tintStr = Number(skTintStrBar.value); skTintStrVal.textContent = `${socialKit.tintStr}%`; scheduleImageRender(); });
+    btnSkTintReset.addEventListener("click", () => {
+      socialKit.shadowTint = ""; socialKit.highTint = "";
+      document.querySelectorAll(".sk-stint-btn").forEach(b => b.classList.toggle("active", b.dataset.stint === ""));
+      document.querySelectorAll(".sk-htint-btn").forEach(b => b.classList.toggle("active", b.dataset.htint === ""));
+      scheduleImageRender();
+    });
+
+    skStoryTextIn.addEventListener("input", () => { socialKit.storyText = skStoryTextIn.value; scheduleImageRender(); });
+    skStoryStyleSel.addEventListener("change", () => { socialKit.storyStyle = skStoryStyleSel.value; scheduleImageRender(); });
+    skStoryColPicker.addEventListener("input", () => { socialKit.storyColor = skStoryColPicker.value; scheduleImageRender(); });
+    skTxtSzBar.addEventListener("input", () => { socialKit.txtSize = Number(skTxtSzBar.value); skTxtSzVal.textContent = String(socialKit.txtSize); scheduleImageRender(); });
+    skTxtXBar.addEventListener("input", () => { socialKit.txtX = Number(skTxtXBar.value); skTxtXVal.textContent = `${socialKit.txtX}%`; scheduleImageRender(); });
+    skTxtYBar.addEventListener("input", () => { socialKit.txtY = Number(skTxtYBar.value); skTxtYVal.textContent = `${socialKit.txtY}%`; scheduleImageRender(); });
+    chkSkLoc.addEventListener("change", () => { socialKit.showLoc = chkSkLoc.checked; scheduleImageRender(); });
+    skLocIn.addEventListener("input", () => { socialKit.locText = skLocIn.value; scheduleImageRender(); });
+    chkSkMusic.addEventListener("change", () => { socialKit.showMusic = chkSkMusic.checked; scheduleImageRender(); });
+    skMusicIn.addEventListener("input", () => { socialKit.musicText = skMusicIn.value; scheduleImageRender(); });
+    chkSkTime.addEventListener("change", () => { socialKit.showTime = chkSkTime.checked; scheduleImageRender(); });
+
+    btnSkStampMode.addEventListener("click", () => {
+      socialKit.stampMode = !socialKit.stampMode;
+      btnSkStampMode.textContent = `Tap Photo to Stamp: ${socialKit.stampMode ? "ON" : "OFF"}`;
+      btnSkStampMode.classList.toggle("chip-active", socialKit.stampMode);
+      if (socialKit.stampMode && typeof psLr !== "undefined") {
+        psLr.tool = "none";
+        document.querySelectorAll(".ps-tool-btn").forEach(b => b.classList.toggle("ps-tool-active", b.dataset.pstool === "none"));
+        imgCanvas.classList.remove("ps-drawing");
+      }
+    });
+    btnSkClearStamps.addEventListener("click", () => { socialKit.stamps = []; scheduleImageRender(); });
+    imgCanvas.addEventListener("pointerdown", (e) => {
+      if (!socialKit.stampMode) return;
+      const rel = getCanvasRel(imgCanvas, e);
+      const txt = (skStickerIn.value || "✨").trim() || "✨";
+      socialKit.stamps.push({ rx: rel.x, ry: rel.y, txt });
+      scheduleImageRender();
+    });
+
+    document.querySelectorAll(".sk-frame-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        socialKit.frameMode = btn.dataset.skframe;
+        document.querySelectorAll(".sk-frame-btn").forEach(b => b.classList.toggle("chip-active", b === btn));
+        scheduleImageRender();
+      });
+    });
+    skPadBar.addEventListener("input", () => { socialKit.framePad = Number(skPadBar.value); skPadVal.textContent = `${socialKit.framePad}%`; scheduleImageRender(); });
+    skBgBlurBar.addEventListener("input", () => { socialKit.bgBlur = Number(skBgBlurBar.value); skBgBlurVal.textContent = `${socialKit.bgBlur}px`; scheduleImageRender(); });
+    skPolaroidCap.addEventListener("input", () => { socialKit.polaroidCap = skPolaroidCap.value; scheduleImageRender(); });
+
+    // Reset Social Photo & Story Kit whenever "Reset All Adjustments" is clicked
+    btnImgResetAllTop.addEventListener("click", () => {
+      socialKit.lux = 0; socialKit.fade = 0; socialKit.filter = "none";
+      socialKit.tiltMode = "none"; socialKit.shadowTint = ""; socialKit.highTint = "";
+      socialKit.storyText = ""; socialKit.showLoc = false; socialKit.showMusic = false; socialKit.showTime = false;
+      socialKit.stamps = []; socialKit.frameMode = "none";
+      syncLuxUI();
+      skFadeBar.value = "0"; skFadeVal.textContent = "0%";
+      skStoryTextIn.value = ""; chkSkLoc.checked = false; chkSkMusic.checked = false; chkSkTime.checked = false;
+      document.querySelectorAll(".sk-filt-btn").forEach(b => b.classList.toggle("chip-active", b.dataset.skfilt === "none"));
+      document.querySelectorAll(".sk-tilt-btn").forEach(b => b.classList.toggle("chip-active", b.dataset.tilt === "none"));
+      document.querySelectorAll(".sk-stint-btn").forEach(b => b.classList.toggle("active", b.dataset.stint === ""));
+      document.querySelectorAll(".sk-htint-btn").forEach(b => b.classList.toggle("active", b.dataset.htint === ""));
+      document.querySelectorAll(".sk-frame-btn").forEach(b => b.classList.toggle("chip-active", b.dataset.skframe === "none"));
+      scheduleImageRender();
+    });
+
+    // =========================================================================
+    // OBJECT CUTOUT STICKER MAKER (CUT & USE IN ANOTHER PIC) + TEXT BEHIND SUBJECT
+    // =========================================================================
+    const btnCutSuiteCollapse = document.getElementById("btnCutSuiteCollapse");
+    const cutSuiteBody = document.getElementById("cutSuiteBody");
+    const cutTabExtract = document.getElementById("cutTabExtract");
+    const cutTabBehind = document.getElementById("cutTabBehind");
+    const cutPanelExtract = document.getElementById("cutPanelExtract");
+    const cutPanelBehind = document.getElementById("cutPanelBehind");
+
+    const chkCutInvert = document.getElementById("chkCutInvert");
+    const cutTolBar = document.getElementById("cutTolBar");
+    const cutTolVal = document.getElementById("cutTolVal");
+    const cutFeaBar = document.getElementById("cutFeaBar");
+    const cutFeaVal = document.getElementById("cutFeaVal");
+    const btnCutResetMask = document.getElementById("btnCutResetMask");
+
+    const chkCutPreview = document.getElementById("chkCutPreview");
+    const btnCutSaveObj = document.getElementById("btnCutSaveObj");
+    const btnCutClearPlaced = document.getElementById("btnCutClearPlaced");
+    const cutSavedTray = document.getElementById("cutSavedTray");
+    const cutPlacedControls = document.getElementById("cutPlacedControls");
+    const btnCutDelActive = document.getElementById("btnCutDelActive");
+    const cutPlScaleBar = document.getElementById("cutPlScaleBar");
+    const cutPlScaleVal = document.getElementById("cutPlScaleVal");
+    const cutPlRotBar = document.getElementById("cutPlRotBar");
+    const cutPlRotVal = document.getElementById("cutPlRotVal");
+    const cutPlXBar = document.getElementById("cutPlXBar");
+    const cutPlXVal = document.getElementById("cutPlXVal");
+    const cutPlYBar = document.getElementById("cutPlYBar");
+    const cutPlYVal = document.getElementById("cutPlYVal");
+    const chkCutOutline = document.getElementById("chkCutOutline");
+    const chkCutShadow = document.getElementById("chkCutShadow");
+
+    const chkTbEnable = document.getElementById("chkTbEnable");
+    const tbTextIn = document.getElementById("tbTextIn");
+    const tbFontSel = document.getElementById("tbFontSel");
+    const tbColorPicker = document.getElementById("tbColorPicker");
+    const tbSizeBar = document.getElementById("tbSizeBar");
+    const tbSizeVal = document.getElementById("tbSizeVal");
+    const tbOpBar = document.getElementById("tbOpBar");
+    const tbOpVal = document.getElementById("tbOpVal");
+    const tbXBar = document.getElementById("tbXBar");
+    const tbXVal = document.getElementById("tbXVal");
+    const tbYBar = document.getElementById("tbYBar");
+    const tbYVal = document.getElementById("tbYVal");
+    const tbRotBar = document.getElementById("tbRotBar");
+    const tbRotVal = document.getElementById("tbRotVal");
+    const chkTbStrokeOnly = document.getElementById("chkTbStrokeOnly");
+
+    const CUTOUTS_STORE_KEY = "pixelate_saved_cutouts_v1";
+
+    const cutState = {
+      tol: 34,
+      feather: 2,
+      invert: false,
+      previewOnly: false,
+      brush: "none", // none | keep | erase
+      painting: false,
+      hasPaint: false,
+      paintCanvas: document.createElement("canvas"),
+      // Saved cutouts reusable across any photo
+      saved: [], // { id, dataUrl, img }
+      // Cutouts placed onto the current photo
+      placed: [], // { id, img, x, y, scale, rot, outline, shadow }
+      activePlacedIdx: -1,
+      draggingPlaced: false,
+      // Text Behind Subject
+      tbEnabled: false,
+      tbText: "PIXELATE",
+      tbFont: "'Anton', Impact, sans-serif",
+      tbColor: "#fff4cc",
+      tbSize: 120,
+      tbOpacity: 95,
+      tbX: 50,
+      tbY: 46,
+      tbRot: 0,
+      tbStrokeOnly: false,
+    };
+    cutState.paintCanvas.width = 240;
+    cutState.paintCanvas.height = 240;
+    const cutPaintCtx = cutState.paintCanvas.getContext("2d", { willReadFrequently: true });
+
+    const cutBaseCopy = document.createElement("canvas");
+    const cutFgCanvas = document.createElement("canvas");
+
+    // Smart Multi-Border Flood-Fill Subject Mask + Manual Keep/Erase Brush Fusion
+    function computeSmartSubjectMask(srcCanvas, outW, outH) {
+      const sw = Math.min(180, outW);
+      const sh = Math.max(36, Math.round((outH * sw) / Math.max(1, outW)));
+      const smC = document.createElement("canvas");
+      smC.width = sw; smC.height = sh;
+      const sctx = smC.getContext("2d", { willReadFrequently: true });
+      sctx.drawImage(srcCanvas, 0, 0, sw, sh);
+      const d = sctx.getImageData(0, 0, sw, sh).data;
+
+      // Sample 6 border anchor regions so gradient & studio backdrops segment accurately
+      const anchors = [
+        [2, 2], [sw - 3, 2], [Math.floor(sw * 0.5), 2],
+        [2, Math.floor(sh * 0.45)], [sw - 3, Math.floor(sh * 0.45)], [2, sh - 3], [sw - 3, sh - 3],
+      ].map(([ax, ay]) => {
+        const i = (clamp(ay, 0, sh - 1) * sw + clamp(ax, 0, sw - 1)) * 4;
+        return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255];
+      });
+
+      const tolNorm = 0.08 + (cutState.tol / 100) * 0.58;
+      const cand = new Uint8Array(sw * sh);
+      for (let i = 0; i < sw * sh; i++) {
+        const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255;
+        let minD = 9;
+        for (let k = 0; k < anchors.length; k++) {
+          const a = anchors[k];
+          const dd = Math.hypot(r - a[0], g - a[1], b - a[2]);
+          if (dd < minD) minD = dd;
+        }
+        if (minD < tolNorm) cand[i] = 1;
+      }
+
+      // Edge-connected flood fill (protects interior subject colours from being cut out)
+      const bg = new Uint8Array(sw * sh);
+      const q = new Int32Array(sw * sh);
+      let head = 0, tail = 0;
+      const push = (x, y) => {
+        const idx = y * sw + x;
+        if (!bg[idx] && cand[idx]) { bg[idx] = 1; q[tail++] = idx; }
+      };
+      for (let x = 0; x < sw; x++) { push(x, 0); push(x, sh - 1); }
+      for (let y = 0; y < sh; y++) { push(0, y); push(sw - 1, y); }
+      while (head < tail) {
+        const cur = q[head++];
+        const cx = cur % sw, cy = (cur / sw) | 0;
+        if (cy > 0) push(cx, cy - 1);
+        if (cy < sh - 1) push(cx, cy + 1);
+        if (cx > 0) push(cx - 1, cy);
+        if (cx < sw - 1) push(cx + 1, cy);
+      }
+
+      const fgSm = new Float32Array(sw * sh);
+      for (let i = 0; i < sw * sh; i++) {
+        fgSm[i] = cutState.invert ? bg[i] : (1 - bg[i]);
+      }
+
+      // Merge user manual Keep (green channel) / Erase (red channel) brush overrides
+      if (cutState.hasPaint) {
+        const pTmp = document.createElement("canvas");
+        pTmp.width = sw; pTmp.height = sh;
+        const ptCtx = pTmp.getContext("2d", { willReadFrequently: true });
+        ptCtx.drawImage(cutState.paintCanvas, 0, 0, sw, sh);
+        const pd = ptCtx.getImageData(0, 0, sw, sh).data;
+        for (let i = 0; i < sw * sh; i++) {
+          const al = pd[i * 4 + 3];
+          if (al > 30) {
+            if (pd[i * 4 + 1] > pd[i * 4]) fgSm[i] = 1; // Keep Subject
+            else fgSm[i] = 0; // Erase Background
+          }
+        }
+      }
+
+      const blurred = softBlur2D(fgSm, sw, sh, Math.max(1, cutState.feather), 2);
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = sw; maskCanvas.height = sh;
+      const mctx = maskCanvas.getContext("2d");
+      const mid = mctx.createImageData(sw, sh);
+      const md = mid.data;
+      for (let i = 0; i < sw * sh; i++) {
+        const aVal = Math.round(smoothstep(0.18, 0.82, blurred[i]) * 255);
+        md[i * 4] = 255; md[i * 4 + 1] = 255; md[i * 4 + 2] = 255; md[i * 4 + 3] = aVal;
+      }
+      mctx.putImageData(mid, 0, 0);
+      return maskCanvas;
+    }
+
+    function buildForegroundCutoutCanvas(srcCanvas, w, h) {
+      const maskC = computeSmartSubjectMask(srcCanvas, w, h);
+      cutFgCanvas.width = w; cutFgCanvas.height = h;
+      const fctx = cutFgCanvas.getContext("2d");
+      fctx.clearRect(0, 0, w, h);
+      fctx.drawImage(srcCanvas, 0, 0, w, h);
+      fctx.globalCompositeOperation = "destination-in";
+      fctx.imageSmoothingEnabled = true;
+      fctx.imageSmoothingQuality = "high";
+      fctx.drawImage(maskC, 0, 0, w, h);
+      fctx.globalCompositeOperation = "source-over";
+      return cutFgCanvas;
+    }
+
+    function applyCutoutAndBehindTextPass(ctx, w, h) {
+      const needMask = cutState.previewOnly || (cutState.tbEnabled && cutState.tbText.trim().length > 0);
+      if (needMask) {
+        cutBaseCopy.width = w; cutBaseCopy.height = h;
+        cutBaseCopy.getContext("2d").drawImage(ctx.canvas, 0, 0);
+        const fgC = buildForegroundCutoutCanvas(cutBaseCopy, w, h);
+
+        if (cutState.previewOnly) {
+          // Checkerboard transparency preview for clean object cutting
+          const sq = Math.max(10, Math.round(Math.min(w, h) * 0.028));
+          for (let y = 0; y < h; y += sq) {
+            for (let x = 0; x < w; x += sq) {
+              ctx.fillStyle = (((x / sq + y / sq) | 0) % 2 === 0) ? "#191824" : "#0e0d16";
+              ctx.fillRect(x, y, sq, sq);
+            }
+          }
+          ctx.drawImage(fgC, 0, 0, w, h);
+        }
+
+        // TEXT BEHIND SUBJECT (Layer 1: Full Photo -> Layer 2: Bold Text -> Layer 3: Subject Cutout On Top!)
+        if (!cutState.previewOnly && cutState.tbEnabled && cutState.tbText.trim()) {
+          const str = cutState.tbText.trim();
+          const fs = Math.max(20, Math.round(cutState.tbSize * (Math.min(w, h) / 540)));
+          const tx = Math.round((cutState.tbX / 100) * w);
+          const ty = Math.round((cutState.tbY / 100) * h);
+          ctx.save();
+          ctx.globalAlpha = clamp(cutState.tbOpacity / 100, 0.1, 1);
+          ctx.translate(tx, ty);
+          ctx.rotate((cutState.tbRot * Math.PI) / 180);
+          ctx.font = `900 ${fs}px ${cutState.tbFont}`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.lineJoin = "round";
+          if (cutState.tbStrokeOnly) {
+            ctx.lineWidth = Math.max(3, Math.round(fs * 0.065));
+            ctx.strokeStyle = cutState.tbColor;
+            ctx.strokeText(str, 0, 0);
+          } else {
+            ctx.shadowColor = "rgba(0,0,0,0.45)";
+            ctx.shadowBlur = Math.round(fs * 0.18);
+            ctx.fillStyle = cutState.tbColor;
+            ctx.fillText(str, 0, 0);
+          }
+          ctx.restore();
+
+          // Re-composite foreground subject cleanly IN FRONT of the text!
+          ctx.drawImage(fgC, 0, 0, w, h);
+        }
+      }
+
+      // Draw any Pasted Cutout Objects from other pictures onto this photo
+      for (let i = 0; i < cutState.placed.length; i++) {
+        const pl = cutState.placed[i];
+        if (!pl.img) continue;
+        const iw = pl.img.naturalWidth || pl.img.width || 200;
+        const ih = pl.img.naturalHeight || pl.img.height || 200;
+        const baseSide = Math.min(w, h) * (pl.scale / 100);
+        const asp = iw / Math.max(1, ih);
+        const dw = asp >= 1 ? baseSide : baseSide * asp;
+        const dh = asp >= 1 ? baseSide / asp : baseSide;
+        const cx = (pl.x / 100) * w;
+        const cy = (pl.y / 100) * h;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((pl.rot * Math.PI) / 180);
+        if (pl.shadow) {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+          ctx.shadowBlur = Math.max(8, Math.round(baseSide * 0.08));
+          ctx.shadowOffsetY = Math.round(baseSide * 0.03);
+        }
+        if (pl.outline) {
+          // Crisp white sticker die-cut outline around the pasted object
+          const off = Math.max(2, Math.round(baseSide * 0.022));
+          ctx.save();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          const oC = document.createElement("canvas");
+          oC.width = Math.max(4, Math.round(dw)); oC.height = Math.max(4, Math.round(dh));
+          const ocx = oC.getContext("2d");
+          ocx.drawImage(pl.img, 0, 0, oC.width, oC.height);
+          ocx.globalCompositeOperation = "source-in";
+          ocx.fillStyle = "#ffffff";
+          ocx.fillRect(0, 0, oC.width, oC.height);
+          for (let a = 0; a < 8; a++) {
+            const ang = (a / 8) * TAU;
+            ctx.drawImage(oC, -dw * 0.5 + Math.cos(ang) * off, -dh * 0.5 + Math.sin(ang) * off, dw, dh);
+          }
+          ctx.restore();
+        }
+        ctx.drawImage(pl.img, -dw * 0.5, -dh * 0.5, dw, dh);
+        ctx.restore();
+      }
+    }
+
+    // --- SAVED CUTOUTS TRAY (REUSE CUTOUTS ACROSS DIFFERENT PHOTOS) ---
+    function loadSavedCutouts() {
+      const raw = safeGet(CUTOUTS_STORE_KEY, []);
+      cutState.saved = [];
+      raw.forEach((item) => {
+        const im = new Image();
+        im.onload = () => {
+          cutState.saved.push({ id: item.id, dataUrl: item.dataUrl, img: im });
+          renderSavedCutoutsTray();
+        };
+        im.src = item.dataUrl;
+      });
+      renderSavedCutoutsTray();
+    }
+
+    function persistSavedCutouts() {
+      safeSet(CUTOUTS_STORE_KEY, cutState.saved.slice(0, 8).map(c => ({ id: c.id, dataUrl: c.dataUrl })));
+    }
+
+    function syncPlacedControlsUI() {
+      const pl = cutState.placed[cutState.activePlacedIdx];
+      cutPlacedControls.classList.toggle("hidden", !pl);
+      if (!pl) return;
+      cutPlScaleBar.value = String(pl.scale); cutPlScaleVal.textContent = `${pl.scale}%`;
+      cutPlRotBar.value = String(pl.rot); cutPlRotVal.textContent = `${pl.rot}°`;
+      cutPlXBar.value = String(pl.x); cutPlXVal.textContent = `${pl.x}%`;
+      cutPlYBar.value = String(pl.y); cutPlYVal.textContent = `${pl.y}%`;
+      chkCutOutline.checked = !!pl.outline;
+      chkCutShadow.checked = !!pl.shadow;
+    }
+
+    function renderSavedCutoutsTray() {
+      cutSavedTray.innerHTML = "";
+      if (!cutState.saved.length) {
+        cutSavedTray.innerHTML = `<span class="text-[10px] text-zinc-500">No saved cutouts yet. Click Cut &amp; Save Object above!</span>`;
+        return;
+      }
+      cutState.saved.forEach((item, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "relative shrink-0";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cut-thumb-btn flex items-center justify-center p-1";
+        btn.title = "Tap to paste this cutout onto the current photo";
+        btn.innerHTML = `<img src="${item.dataUrl}" class="max-w-full max-h-full object-contain pointer-events-none" alt="Cutout" />`;
+        btn.addEventListener("click", () => {
+          cutState.previewOnly = false;
+          chkCutPreview.checked = false;
+          cutState.placed.push({
+            id: Date.now(), img: item.img, x: 50, y: 50, scale: 55, rot: 0, outline: false, shadow: true,
+          });
+          cutState.activePlacedIdx = cutState.placed.length - 1;
+          syncPlacedControlsUI();
+          scheduleImageRender();
+          showToast("Cutout pasted onto your photo! Adjust size/position or drag it.");
+        });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center cursor-pointer";
+        del.textContent = "×";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          cutState.saved.splice(idx, 1);
+          persistSavedCutouts();
+          renderSavedCutoutsTray();
+        });
+        wrap.appendChild(btn);
+        wrap.appendChild(del);
+        cutSavedTray.appendChild(wrap);
+      });
+    }
+
+    // Cut & Auto-Trim Transparent Bounding Box into a Reusable Sticker
+    btnCutSaveObj.addEventListener("click", () => {
+      const workC = document.createElement("canvas");
+      const prevPrev = cutState.previewOnly;
+      const prevTb = cutState.tbEnabled;
+      const prevPlaced = cutState.placed;
+      cutState.previewOnly = false; cutState.tbEnabled = false; cutState.placed = [];
+      renderImageStudio(640, workC);
+      cutState.previewOnly = prevPrev; cutState.tbEnabled = prevTb; cutState.placed = prevPlaced;
+
+      const fgC = buildForegroundCutoutCanvas(workC, workC.width, workC.height);
+      const fw = fgC.width, fh = fgC.height;
+      const fd = fgC.getContext("2d").getImageData(0, 0, fw, fh).data;
+      let minX = fw, minY = fh, maxX = 0, maxY = 0;
+      for (let y = 0; y < fh; y++) {
+        for (let x = 0; x < fw; x++) {
+          if (fd[(y * fw + x) * 4 + 3] > 28) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) {
+        showToast("No object detected — adjust Sensitivity or paint with + Keep!");
+        return;
+      }
+      const trimW = Math.max(8, maxX - minX + 1);
+      const trimH = Math.max(8, maxY - minY + 1);
+      const maxSave = 420;
+      const sc = Math.min(1, maxSave / Math.max(trimW, trimH));
+      const saveC = document.createElement("canvas");
+      saveC.width = Math.max(8, Math.round(trimW * sc));
+      saveC.height = Math.max(8, Math.round(trimH * sc));
+      saveC.getContext("2d").drawImage(fgC, minX, minY, trimW, trimH, 0, 0, saveC.width, saveC.height);
+
+      const dataUrl = saveC.toDataURL("image/png");
+      const im = new Image();
+      im.onload = () => {
+        cutState.saved.unshift({ id: Date.now(), dataUrl, img: im });
+        cutState.saved = cutState.saved.slice(0, 8);
+        persistSavedCutouts();
+        renderSavedCutoutsTray();
+        showToast("Object cut & saved! Upload any other photo and tap it to paste.");
+      };
+      im.src = dataUrl;
+    });
+
+    // --- UI WIRING ---
+    btnCutSuiteCollapse.addEventListener("click", () => cutSuiteBody.classList.toggle("hidden"));
+    function setCutTab(tab) {
+      const act = "py-1.5 px-1 rounded-lg text-[10px] font-semibold transition bg-white/15 text-white shadow";
+      const idl = "py-1.5 px-1 rounded-lg text-[10px] font-semibold transition text-zinc-400 hover:text-white";
+      cutTabExtract.className = tab === "extract" ? act : idl;
+      cutTabBehind.className = tab === "behind" ? act : idl;
+      cutPanelExtract.classList.toggle("hidden", tab !== "extract");
+      cutPanelBehind.classList.toggle("hidden", tab !== "behind");
+    }
+    cutTabExtract.addEventListener("click", () => setCutTab("extract"));
+    cutTabBehind.addEventListener("click", () => setCutTab("behind"));
+
+    chkCutInvert.addEventListener("change", () => { cutState.invert = chkCutInvert.checked; scheduleImageRender(); });
+    cutTolBar.addEventListener("input", () => { cutState.tol = Number(cutTolBar.value); cutTolVal.textContent = `${cutState.tol}%`; scheduleImageRender(); });
+    cutFeaBar.addEventListener("input", () => { cutState.feather = Number(cutFeaBar.value); cutFeaVal.textContent = String(cutState.feather); scheduleImageRender(); });
+    chkCutPreview.addEventListener("change", () => { cutState.previewOnly = chkCutPreview.checked; scheduleImageRender(); });
+
+    document.querySelectorAll(".cut-brush-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cutState.brush = btn.dataset.cutbrush;
+        document.querySelectorAll(".cut-brush-btn").forEach(b => b.classList.toggle("chip-active", b === btn));
+        if (cutState.brush !== "none" && typeof psLr !== "undefined") {
+          psLr.tool = "none";
+          document.querySelectorAll(".ps-tool-btn").forEach(b => b.classList.toggle("ps-tool-active", b.dataset.pstool === "none"));
+        }
+        imgCanvas.classList.toggle("ps-drawing", cutState.brush !== "none");
+      });
+    });
+    btnCutResetMask.addEventListener("click", () => {
+      cutPaintCtx.clearRect(0, 0, cutState.paintCanvas.width, cutState.paintCanvas.height);
+      cutState.hasPaint = false;
+      scheduleImageRender();
+      showToast("Manual cutout brush strokes cleared");
+    });
+
+    function paintCutoutMaskAt(rel) {
+      cutState.hasPaint = true;
+      const pw = cutState.paintCanvas.width, ph = cutState.paintCanvas.height;
+      cutPaintCtx.fillStyle = cutState.brush === "keep" ? "#00ff44" : "#ff2222";
+      cutPaintCtx.beginPath();
+      cutPaintCtx.arc(rel.x * pw, rel.y * ph, 10, 0, TAU);
+      cutPaintCtx.fill();
+      scheduleImageRender();
+    }
+
+    imgCanvas.addEventListener("pointerdown", (e) => {
+      const rel = getCanvasRel(imgCanvas, e);
+      if (cutState.brush !== "none") {
+        cutState.painting = true;
+        paintCutoutMaskAt(rel);
+        return;
+      }
+      // Allow dragging the active pasted cutout directly on the canvas!
+      if (cutState.activePlacedIdx >= 0 && (!psLr || psLr.tool === "none")) {
+        const pl = cutState.placed[cutState.activePlacedIdx];
+        if (pl && Math.hypot(rel.x * 100 - pl.x, rel.y * 100 - pl.y) < pl.scale * 0.48) {
+          cutState.draggingPlaced = true;
+        }
+      }
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (cutState.painting) {
+        paintCutoutMaskAt(getCanvasRel(imgCanvas, e));
+      } else if (cutState.draggingPlaced && cutState.activePlacedIdx >= 0) {
+        const rel = getCanvasRel(imgCanvas, e);
+        const pl = cutState.placed[cutState.activePlacedIdx];
+        if (pl) {
+          pl.x = Math.round(clamp(rel.x * 100, 5, 95));
+          pl.y = Math.round(clamp(rel.y * 100, 5, 95));
+          syncPlacedControlsUI();
+          scheduleImageRender();
+        }
+      }
+    });
+    window.addEventListener("pointerup", () => { cutState.painting = false; cutState.draggingPlaced = false; });
+
+    cutPlScaleBar.addEventListener("input", () => { const pl = cutState.placed[cutState.activePlacedIdx]; if (!pl) return; pl.scale = Number(cutPlScaleBar.value); cutPlScaleVal.textContent = `${pl.scale}%`; scheduleImageRender(); });
+    cutPlRotBar.addEventListener("input", () => { const pl = cutState.placed[cutState.activePlacedIdx]; if (!pl) return; pl.rot = Number(cutPlRotBar.value); cutPlRotVal.textContent = `${pl.rot}°`; scheduleImageRender(); });
+    cutPlXBar.addEventListener("input", () => { const pl = cutState.placed[cutState.activePlacedIdx]; if (!pl) return; pl.x = Number(cutPlXBar.value); cutPlXVal.textContent = `${pl.x}%`; scheduleImageRender(); });
+    cutPlYBar.addEventListener("input", () => { const pl = cutState.placed[cutState.activePlacedIdx]; if (!pl) return; pl.y = Number(cutPlYBar.value); cutPlYVal.textContent = `${pl.y}%`; scheduleImageRender(); });
+    chkCutOutline.addEventListener("change", () => { const pl = cutState.placed[cutState.activePlacedIdx]; if (!pl) return; pl.outline = chkCutOutline.checked; scheduleImageRender(); });
+    chkCutShadow.addEventListener("change", () => { const pl = cutState.placed[cutState.activePlacedIdx]; if (!pl) return; pl.shadow = chkCutShadow.checked; scheduleImageRender(); });
+    btnCutDelActive.addEventListener("click", () => {
+      if (cutState.activePlacedIdx < 0) return;
+      cutState.placed.splice(cutState.activePlacedIdx, 1);
+      cutState.activePlacedIdx = cutState.placed.length - 1;
+      syncPlacedControlsUI(); scheduleImageRender();
+    });
+    btnCutClearPlaced.addEventListener("click", () => { cutState.placed = []; cutState.activePlacedIdx = -1; syncPlacedControlsUI(); scheduleImageRender(); });
+
+    // Text Behind Subject Listeners
+    chkTbEnable.addEventListener("change", () => { cutState.tbEnabled = chkTbEnable.checked; scheduleImageRender(); });
+    tbTextIn.addEventListener("input", () => { cutState.tbText = tbTextIn.value; scheduleImageRender(); });
+    tbFontSel.addEventListener("change", () => { cutState.tbFont = tbFontSel.value; scheduleImageRender(); });
+    tbColorPicker.addEventListener("input", () => { cutState.tbColor = tbColorPicker.value; scheduleImageRender(); });
+    tbSizeBar.addEventListener("input", () => { cutState.tbSize = Number(tbSizeBar.value); tbSizeVal.textContent = String(cutState.tbSize); scheduleImageRender(); });
+    tbOpBar.addEventListener("input", () => { cutState.tbOpacity = Number(tbOpBar.value); tbOpVal.textContent = `${cutState.tbOpacity}%`; scheduleImageRender(); });
+    tbXBar.addEventListener("input", () => { cutState.tbX = Number(tbXBar.value); tbXVal.textContent = `${cutState.tbX}%`; scheduleImageRender(); });
+    tbYBar.addEventListener("input", () => { cutState.tbY = Number(tbYBar.value); tbYVal.textContent = `${cutState.tbY}%`; scheduleImageRender(); });
+    tbRotBar.addEventListener("input", () => { cutState.tbRot = Number(tbRotBar.value); tbRotVal.textContent = `${cutState.tbRot}°`; scheduleImageRender(); });
+    chkTbStrokeOnly.addEventListener("change", () => { cutState.tbStrokeOnly = chkTbStrokeOnly.checked; scheduleImageRender(); });
+
+    // Reset current canvas cutout/text-behind edits on Reset All (keeps Saved Cutouts tray!)
+    btnImgResetAllTop.addEventListener("click", () => {
+      cutState.previewOnly = false; chkCutPreview.checked = false;
+      cutState.tbEnabled = false; chkTbEnable.checked = false;
+      cutState.placed = []; cutState.activePlacedIdx = -1;
+      cutPaintCtx.clearRect(0, 0, cutState.paintCanvas.width, cutState.paintCanvas.height);
+      cutState.hasPaint = false;
+      syncPlacedControlsUI();
+      scheduleImageRender();
+    });
+
+    loadSavedCutouts();
 
     requestAnimationFrame(tick);
   })();
