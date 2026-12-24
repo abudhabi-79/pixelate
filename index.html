@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pixelate — 3D ASCII &amp; Pixel Art Card Video Studio</title>
-  <meta name="description" content="Create luxury 3D flipping ASCII art, pixelated, and HD portrait card videos in your browser. Free, instant, and private." />
-  <meta property="og:title" content="Pixelate — 3D ASCII &amp; Pixel Art Card Video Studio" />
-  <meta property="og:description" content="Transform any photo into a glowing 3D micro-ASCII, retro pixelated, or crisp HD luxury card video with custom UNO-style text and silk fumes." />
+  <title>Pixelate by DASTERDLY — 3D ASCII, Photo &amp; Video Studio</title>
+  <meta name="description" content="Pixelate by DASTERDLY — Create luxury 3D flipping ASCII art cards, edit photos and videos in your browser. Free, instant, and private." />
+  <link rel="canonical" href="https://pixelate.dasterdly.com/" />
+  <meta property="og:site_name" content="pixelate.dasterdly.com" />
+  <meta property="og:url" content="https://pixelate.dasterdly.com/" />
+  <meta property="og:title" content="Pixelate by DASTERDLY — 3D ASCII, Photo &amp; Video Studio" />
+  <meta property="og:description" content="Transform photos and videos with luxury 3D micro-ASCII cards, cinema looks, PhotoBooth, and pro editing at pixelate.dasterdly.com." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v9H0zM7 2h1v6H7zM3 3h2v3H3zM8 3h1v5H8zM6 7h1v2H6zM3 8h3v2H3zM3 10h2v1H3zM1 11h4v1H1zM2 12h2v1H2z'/%3E%3Cpath fill='%23FFF2A6' d='M2 1h4v1H2zM1 2h1v1H1zM1 4h1v1H1z'/%3E%3Cpath fill='%23F7D917' d='M2 2h5v1H2zM1 3h2v1H1zM5 3h2v3H5zM2 4h1v1H2zM1 5h2v1H1zM1 6h6v1H1zM2 7h1v1H2zM4 7h1v1H4zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23F2791D' d='M1 7h1v1H1zM3 7h1v1H3zM5 7h1v1H5zM2 8h1v1H2zM1 9h1v1H1zM2 10h1v1H2z'/%3E%3Cpath fill='%23E84E1B' d='M1 10h1v1H1z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -759,6 +762,47 @@
       box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85);
     }
 
+    /* Metallic "by DASTERDLY" Lockup (SpaceX-inspired brushed titanium + curved Y orbital arc) */
+    @keyframes dasterdlyGlow {
+      0%, 100% {
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95))
+                drop-shadow(0 0 8px rgba(214, 226, 248, 0.24));
+      }
+      50% {
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95))
+                drop-shadow(0 0 14px rgba(235, 244, 255, 0.44));
+      }
+    }
+    .dasterdly-lockup {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      animation: dasterdlyGlow 4.2s ease-in-out infinite;
+    }
+    .dasterdly-by {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      background: linear-gradient(180deg, #e5eaf2 0%, #8e98ab 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transform: translateY(-1px);
+    }
+    .dasterdly-svg {
+      height: 22px;
+      width: auto;
+      overflow: visible;
+    }
+    @media (min-width: 640px) {
+      .dasterdly-by { font-size: 10px; }
+      .dasterdly-svg { height: 26px; }
+    }
+
+
   </style>
 </head>
 <body class="antialiased selection:bg-white/20">
@@ -795,8 +839,50 @@
           </svg>
         </div>
       </div>
-      <h1 class="gothic-brand text-5xl sm:text-7xl leading-none mb-2 sm:mb-3 select-none">pixelate</h1>
+      <h1 class="gothic-brand text-5xl sm:text-7xl leading-none mb-1 sm:mb-1.5 select-none">pixelate</h1>
+      <!-- Metallic SpaceX-style "by DASTERDLY" with curved orbital Y -->
+      <div class="dasterdly-lockup mb-2.5 sm:mb-3.5 select-none" aria-label="by DASTERDLY">
+        <span class="dasterdly-by">by</span>
+        <svg class="dasterdly-svg" viewBox="0 0 216 30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DASTERDLY">
+          <defs>
+            <linearGradient id="dasterdlyMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="30%" stop-color="#e3e9f4" />
+              <stop offset="52%" stop-color="#8b95a8" />
+              <stop offset="72%" stop-color="#d4dce9" />
+              <stop offset="100%" stop-color="#697384" />
+            </linearGradient>
+            <linearGradient id="dasterdlyArc" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9aa4b8" />
+              <stop offset="35%" stop-color="#eef3fb" />
+              <stop offset="72%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#b9d0f2" stop-opacity="0.88" />
+            </linearGradient>
+          </defs>
+          <!-- Wide futuristic brushed-titanium "DASTERDL" -->
+          <text
+            x="130"
+            y="24"
+            text-anchor="end"
+            fill="url(#dasterdlyMetal)"
+            font-family="'Orbitron', 'Space Grotesk', sans-serif"
+            font-size="14.5"
+            font-weight="800"
+            letter-spacing="3.2"
+          >DASTERDL</text>
+          <!-- Custom SpaceX-style "Y" (angled left arm + stem + sweeping curved orbital right arm) -->
+          <path
+            d="M 134.8 13.4 L 138.0 13.4 L 142.8 18.8 L 142.8 24.0 L 140.2 24.0 L 140.2 19.6 Z"
+            fill="url(#dasterdlyMetal)"
+          />
+          <path
+            d="M 140.8 20.6 Q 158.0 9.6 213.0 3.2 Q 161.5 11.8 142.8 22.0 Z"
+            fill="url(#dasterdlyArc)"
+          />
+        </svg>
+      </div>
       <p class="text-[10px] sm:text-sm tracking-[0.18em] sm:tracking-[0.22em] uppercase text-zinc-400 mb-6 sm:mb-9">Luxury 3D ASCII &amp; Pixel Card Studio</p>
+
 
       <!-- Mobile: Hero Card CTA + 2 sleek side-by-side pills | Desktop: Original wrap row -->
       <div class="grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 w-full">
@@ -7561,7 +7647,7 @@
 
     let pendingShareFile = null;
     let pendingShareFilename = "pixelate-creation.jpg";
-    const pendingShareText = "Created with Pixelate Studio https://abudhabi-79.github.io/pixelate/";
+    const pendingShareText = "Created with Pixelate by DASTERDLY https://pixelate.dasterdly.com/";
 
     function triggerBlobDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
@@ -7600,7 +7686,7 @@
           if (navigator.canShare && pendingShareFile instanceof File && navigator.canShare({ files: [pendingShareFile] })) {
             await navigator.share({ files: [pendingShareFile], title: "Pixelate Studio", text: pendingShareText });
           } else {
-            await navigator.share({ title: "Pixelate Studio", text: pendingShareText, url: "https://abudhabi-79.github.io/pixelate/" });
+            await navigator.share({ title: "Pixelate by DASTERDLY", text: pendingShareText, url: "https://pixelate.dasterdly.com/" });
           }
           shareModal.classList.add("hidden");
           return;
